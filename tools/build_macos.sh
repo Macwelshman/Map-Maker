@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 root="$PWD"
 work="$(mktemp -d)"
-PYINSTALLER_CONFIG_DIR="$work/cache" .venv/bin/pyinstaller --noconfirm --windowed --name 'Map Maker' \
+PYINSTALLER_CONFIG_DIR="$work/cache" .venv/bin/pyinstaller --noconfirm --windowed --name 'Map Maker' --icon "$root/docs/icons/MapMaker.icns" \
     --osx-bundle-identifier com.macwelshman.mapmaker \
     --paths "$root/src" \
     --collect-all rasterio --exclude-module pyproj --exclude-module fiona \
