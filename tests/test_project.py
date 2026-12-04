@@ -42,6 +42,36 @@ def test_interrupted_export_keeps_existing_package(tmp_path, monkeypatch, interr
     assert sorted(p.name for p in tmp_path.iterdir()) == ["existing"]
     assert (previous / "keep.png").read_bytes() == b"earlier export"
 
+def test_cs2_water_setup_keeps_cardiff_advice_out_of_generic_exports(tmp_path, monkeypatch):
+    """The Cardiff sea-level advice must only appear for the sample frame.
+
+    The gate is an exact frame check (EPSG:27700 centre 315550/177700), which
+    is the sample frame itself, so a generic frame never receives the text.
+    """
+    import json
+
+    from map_maker.sources import MapSources
+
+    def terrain(project, request, output):
+        output.mkdir()
+        (output / "Heightmap.png").touch()
+        (output / "Worldmap.png").touch()
+        (output / "manifest.json").write_text(json.dumps({
+            "cs2_import": {"height_scale": 1024, "source_datum_elevation_in_game_metres": 16}
+        }))
+
+    monkeypatch.setattr(desktop_export, "export_project", terrain)
+    # A generic coastal city frame in UTM zone 30N, e.g. near Barcelona.
+    generic = MapFrame("EPSG:32631", 461000, 4590000)
+    output = tmp_path / "map"
+    desktop_export.export_selected(generic, ExportRequest(tmp_path, layers=("terrain", "world"),
+                                                          sources=MapSources()), output, Event(),
+                                   lambda _: None)
+    setup = (output / "Water Setup.md").read_text()
+    assert "Cardiff" not in setup
+    assert "Barrage" not in setup
+
+
 @pytest.mark.parametrize("layers", [("terrain", "world"), ("terrain", "world", "water")])
 def test_cs2_exports_terrain_without_mapped_water(tmp_path, monkeypatch, layers):
     import json
