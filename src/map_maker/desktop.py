@@ -11,7 +11,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
     QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QProgressBar, QPushButton,
-    QVBoxLayout, QWidget,
+    QScrollArea, QVBoxLayout, QWidget,
 )
 
 from map_maker.desktop_export import ExportCancelled, export_destination_version, export_selected
@@ -273,7 +273,12 @@ class MapMaker(QMainWindow):
         self.status = QLabel()
         self.status.setWordWrap(True)
         sidebar.addWidget(self.status)
-        layout.addWidget(panel)
+        scroll = QScrollArea()
+        scroll.setWidget(panel)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        layout.addWidget(scroll, 1)
         self.set_frame(self.frame, selected=False)
         self.location_picker.map.zoom = 2
         self.location_picker.map.outlines = []
