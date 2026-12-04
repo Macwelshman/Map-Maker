@@ -32,6 +32,11 @@ def water_bed_zones(cache, frame, custom=None):
         names = {"water_polygons": "gis_osm_water_a_free_1", "tidal": "ST_TidalWater",
                  "protection": "gis_osm_roads_free_1"}
         sources = {key: vectors / f"{name}.shp" for key, name in names.items()}
+        missing = [path for path in sources.values() if not path.with_suffix(".shp").is_file()]
+        if missing:
+            # The automatic zone path only understands the Cardiff sample cache;
+            # any other location must attach its own sources.
+            raise ValueError("Attach water polygons through Data Sources… to deepen water for this location.")
         layers = load_layers(sources, frame, ("water_bed", "protection"))
         if not layers.roads:
             raise ValueError("The mapped Cardiff Bay Barrage is required to deepen the Cardiff bed")

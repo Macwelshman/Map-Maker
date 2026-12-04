@@ -49,3 +49,13 @@ def test_relative_lowering_preserves_local_channel_gradient_above_and_below_sea_
     result = condition_bed(source, zones, BedSettings(), 3.5)
     np.testing.assert_array_equal(result.metres[6, 5:8], [177, 0, -5])
     np.testing.assert_array_equal(np.diff(result.metres[6, 5:8]), np.diff(metres[6, 5:8]))
+
+
+def test_automatic_bed_rejects_generic_cache_with_clear_message(tmp_path):
+    from map_maker.frame import MapFrame
+    from map_maker.hydrology import water_bed_zones
+
+    frame = MapFrame("EPSG:32631", 500000, 4200000)
+    (tmp_path / "vectors").mkdir()
+    with pytest.raises(ValueError, match="water polygons"):
+        water_bed_zones(tmp_path, frame)
