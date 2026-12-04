@@ -1,0 +1,1021 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "wales-lidar": {
+      "name": "Wales LiDAR DTM",
+      "provider": "Welsh Government / DataMapWales",
+      "region": "Wales",
+      "kind": "bare-earth",
+      "resolution": "1 m",
+      "reference_url": "https://datamap.gov.wales/maps/lidar-data-download/",
+      "coverage": "Measured land; offshore and local gaps.",
+      "vertical_datum": "Ordnance Datum Newlyn (working interpretation; raster does not declare it)",
+      "licence": "Open Government Licence v3.0",
+      "adapter": "windowed-cog",
+      "search_crs": "EPSG:27700",
+      "search_bounds": [
+        164993,
+        164000,
+        356000,
+        397000
+      ],
+      "endpoint": "https://dmwproductionblob.blob.core.windows.net/cogs/lidar/wales_dtm_32bit_cog.tif",
+      "attribution": "Welsh Government 1 m bare-earth LiDAR, DataMapWales, Open Government Licence v3.0. https://datamap.gov.wales/maps/lidar-data-download/"
+    },
+    "usgs-3dep": {
+      "name": "3D Elevation Program (3DEP)",
+      "provider": "US Geological Survey",
+      "region": "United States",
+      "kind": "bare-earth",
+      "resolution": "Varies; 1 m where available",
+      "reference_url": "https://www.usgs.gov/3d-elevation-program",
+      "coverage": "App searches the contiguous US area. Dataset coverage varies by product.",
+      "vertical_datum": "Varies by source; NAVD88 common in contiguous US",
+      "adapter": "arcgis-image-server",
+      "search_crs": "EPSG:4326",
+      "search_bounds": [
+        -125,
+        24,
+        -66,
+        50
+      ],
+      "endpoint": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+      "attribution": "USGS 3D Elevation Program (3DEP), bare-earth DEM. https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer"
+    },
+    "mapzen": {
+      "name": "Mapzen Terrain Tiles",
+      "provider": "Mapzen / AWS Open Data",
+      "region": "Worldwide",
+      "kind": "mixed elevation mosaic",
+      "resolution": "Varies by location",
+      "reference_url": "https://registry.opendata.aws/terrain-tiles/",
+      "coverage": "Global fallback within the app's map latitude range.",
+      "adapter": "terrarium-tiles",
+      "endpoint": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png",
+      "attribution": "Mapzen Terrain Tiles, AWS Open Data Registry. Sources and licences: https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+    },
+    "england-lidar": {
+      "name": "LiDAR Composite DTM",
+      "provider": "Environment Agency",
+      "region": "England",
+      "kind": "bare-earth",
+      "resolution": "1 m",
+      "reference_url": "https://www.data.gov.uk/dataset/01b3ee39-da3f-47b6-83da-dc98e73a461f/lidar-composite-digital-terrain-model-dtm-1m",
+      "coverage": "England; consult the composite coverage index.",
+      "vertical_datum": "Ordnance Datum Newlyn",
+      "licence": "Open Government Licence"
+    },
+    "scotland-lidar": {
+      "name": "Scottish Remote Sensing Portal LiDAR",
+      "provider": "Scottish Government",
+      "region": "Scotland",
+      "kind": "bare-earth",
+      "resolution": "Varies by survey",
+      "reference_url": "https://remotesensingdata.gov.scot/",
+      "coverage": "Available survey phases and coverage vary by location."
+    },
+    "france-lidar-hd": {
+      "name": "MNT LiDAR HD",
+      "provider": "IGN",
+      "region": "France",
+      "kind": "bare-earth",
+      "resolution": "0.5 m",
+      "reference_url": "https://www.data.gouv.fr/datasets/mnt-lidar-hd",
+      "coverage": "Published tiles within the LiDAR HD programme area."
+    },
+    "netherlands-ahn": {
+      "name": "Actueel Hoogtebestand Nederland DTM",
+      "provider": "AHN / Dutch government",
+      "region": "Netherlands",
+      "kind": "bare-earth",
+      "resolution": "0.5 m available",
+      "reference_url": "https://data.overheid.nl/dataset/47567-actueel-hoogtebestand-nederland--ahn--dtm",
+      "coverage": "Consult the edition and coverage of the tile or service.",
+      "vertical_datum": "NAP",
+      "adapter": "atom-cog",
+      "search_bounds": [
+        3.2,
+        50.7,
+        7.25,
+        53.7
+      ],
+      "endpoint": "https://service.pdok.nl/rws/actueel-hoogtebestand-nederland/atom/dtm_05m.xml",
+      "licence": "CC0 1.0",
+      "attribution": "Actueel Hoogtebestand Nederland (AHN4), terrain model, distributed by PDOK. https://www.ahn.nl/dataroom",
+      "world_tile_limit": 32
+    },
+    "spain-pnoa": {
+      "name": "PNOA LiDAR terrain models",
+      "provider": "IGN / CNIG",
+      "region": "Spain",
+      "kind": "bare-earth",
+      "resolution": "2 m available",
+      "reference_url": "https://pnoa.ign.es/web/portal/pnoa-lidar/productos-a-descarga",
+      "coverage": "Resolution and availability vary with survey cycle."
+    },
+    "switzerland-alti3d": {
+      "name": "swissALTI3D",
+      "provider": "swisstopo",
+      "region": "Switzerland and Liechtenstein",
+      "kind": "bare-earth",
+      "resolution": "0.5 m and 2 m",
+      "reference_url": "https://www.swisstopo.admin.ch/en/height-model-swissalti3d",
+      "coverage": "Check tile availability and source resolution."
+    },
+    "finland-dem2": {
+      "name": "Elevation Model 2 m",
+      "provider": "National Land Survey of Finland",
+      "region": "Finland",
+      "kind": "bare-earth",
+      "resolution": "2 m",
+      "reference_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/elevation-model-2-m",
+      "coverage": "LiDAR-based national terrain; consult the product coverage.",
+      "vertical_datum": "N2000"
+    },
+    "norway-dtm1": {
+      "name": "DTM1",
+      "provider": "Kartverket",
+      "region": "Norway",
+      "kind": "bare-earth",
+      "resolution": "1 m",
+      "reference_url": "https://data.norge.no/nb/data-services/df1adc4b-7575-351a-b9d4-4891decc8b16/dtm1-atom-feed-tjeneste",
+      "coverage": "Use the provider's Atom feed for published tiles.",
+      "adapter": "arcgis-image-server",
+      "search_bounds": [
+        4,
+        57.8,
+        32,
+        71.5
+      ],
+      "endpoint": "https://hoydedata.no/arcgis/rest/services/NHM_DTM_25833/ImageServer",
+      "attribution": "Kartverket, National Elevation Model (DTM). https://kartverket.no/api-og-data/terrengdata"
+    },
+    "germany-dgm5": {
+      "name": "DGM5",
+      "provider": "Federal Agency for Cartography and Geodesy (BKG)",
+      "region": "Germany",
+      "kind": "bare-earth",
+      "resolution": "5 m",
+      "reference_url": "https://gdz.bkg.bund.de/index.php/default/digitale-geodaten/digitale-gelandemodelle/digitales-gelandemodell-gitterweite-5-m-dgm5.html",
+      "coverage": "National product. Check the BKG access terms; German states also publish separate products."
+    },
+    "canada-hrdem": {
+      "name": "CanElevation HRDEM",
+      "provider": "Natural Resources Canada",
+      "region": "Canada",
+      "kind": "bare-earth",
+      "resolution": "1 m or 2 m in southern survey areas; 2 m northern product",
+      "reference_url": "https://open.canada.ca/data/en/dataset/957782bf-847c-4644-a757-e383c0057995",
+      "coverage": "Coverage is project-based. Select the DTM assets because the catalogue also contains DSMs.",
+      "vertical_datum": "CGVD2013",
+      "licence": "Open Government Licence - Canada",
+      "endpoint": "https://datacube.services.geo.ca/stac/api/collections",
+      "adapter": "stac-items",
+      "search_bounds": [
+        -141.1,
+        41.5,
+        -52,
+        84
+      ],
+      "collections": [
+        "hrdem-mosaic-1m",
+        "hrdem-mosaic-2m"
+      ],
+      "asset": "dtm",
+      "attribution": "Natural Resources Canada, CanElevation HRDEM bare-earth terrain, Open Government Licence - Canada. https://open.canada.ca/data/en/dataset/957782bf-847c-4644-a757-e383c0057995"
+    },
+    "mexico-cem": {
+      "name": "Continuo de Elevaciones Mexicano",
+      "provider": "INEGI",
+      "region": "Mexico",
+      "kind": "elevation model",
+      "resolution": "15 m national grid",
+      "reference_url": "https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551151600",
+      "coverage": "INEGI publishes separate higher-resolution local models."
+    },
+    "brazil-topodata": {
+      "name": "TOPODATA",
+      "provider": "INPE",
+      "region": "Brazil",
+      "kind": "radar-derived elevation",
+      "resolution": "About 30 m grid, refined from coarser SRTM input",
+      "reference_url": "https://data.inpe.br/dados/topodata/",
+      "coverage": "Brazil; grid spacing does not imply native detail."
+    },
+    "south-africa-ngi": {
+      "name": "NGI elevation products",
+      "provider": "Chief Directorate: National Geo-spatial Information",
+      "region": "South Africa",
+      "kind": "elevation collection",
+      "resolution": "Varies by product",
+      "reference_url": "https://ngi.dlrrd.gov.za/index.php/what-we-do/maps-and-geospatial-information/40-elevation-data",
+      "coverage": "Check the NGI catalogue or contact the provider for available coverage and access."
+    },
+    "japan-gsi-dem": {
+      "name": "Fundamental Geospatial Data DEM",
+      "provider": "Geospatial Information Authority of Japan",
+      "region": "Japan",
+      "kind": "bare-earth",
+      "resolution": "1 m, 5 m and 10 m",
+      "reference_url": "https://service.gsi.go.jp/kiban/app/help/",
+      "coverage": "High resolution is survey-dependent; national 10 m coverage."
+    },
+    "indonesia-demnas": {
+      "name": "DEMNAS",
+      "provider": "Badan Informasi Geospasial",
+      "region": "Indonesia",
+      "kind": "multi-source elevation mosaic",
+      "resolution": "0.27 arc-second",
+      "reference_url": "https://big.go.id/content/produk/demnas",
+      "coverage": "National elevation mosaic; consult product coverage and access.",
+      "vertical_datum": "EGM2008"
+    },
+    "linz-lidar": {
+      "name": "New Zealand LiDAR 1 m DEM",
+      "provider": "Land Information New Zealand",
+      "region": "New Zealand",
+      "kind": "bare-earth",
+      "resolution": "1 m",
+      "reference_url": "https://data.linz.govt.nz/layer/121859-new-zealand-lidar-1m-dem/",
+      "coverage": "Mosaic of published LiDAR surveys; consult the 1 m DEM Survey Index.",
+      "endpoint": "https://nz-elevation.s3.ap-southeast-2.amazonaws.com/new-zealand/new-zealand/dem_1m/2193/collection.json",
+      "adapter": "indexed-cog",
+      "search_bounds": [
+        165,
+        -48.5,
+        180,
+        -33
+      ],
+      "alternate_search_bounds": [
+        -180,
+        -45,
+        -175,
+        -42
+      ],
+      "index": "linz_tile_index.json",
+      "attribution": "Toitū Te Whenua Land Information New Zealand, New Zealand LiDAR 1m DEM, CC BY 4.0. https://data.linz.govt.nz/layer/121859-new-zealand-lidar-1m-dem/"
+    },
+    "australia-elvis": {
+      "name": "ELVIS Elevation Information System",
+      "provider": "Geoscience Australia and partner agencies",
+      "region": "Australia",
+      "kind": "elevation collection",
+      "resolution": "Varies by product",
+      "reference_url": "https://www.ga.gov.au/scientific-topics/national-location-information/elvis-elevation-information-system",
+      "coverage": "Choose a bare-earth DEM in the portal and check local coverage and licence."
+    },
+    "arcticdem": {
+      "name": "ArcticDEM mosaic",
+      "provider": "Polar Geospatial Center",
+      "region": "Arctic",
+      "kind": "surface model",
+      "resolution": "2 m available",
+      "reference_url": "https://www.pgc.umn.edu/data/arcticdem/",
+      "coverage": "Arctic mosaic with dataset-specific extent and possible gaps.",
+      "vertical_datum": "WGS84 ellipsoid"
+    },
+    "rema": {
+      "name": "Reference Elevation Model of Antarctica",
+      "provider": "Polar Geospatial Center",
+      "region": "Antarctica",
+      "kind": "surface model",
+      "resolution": "2 m available",
+      "reference_url": "https://www.pgc.umn.edu/data/rema/",
+      "coverage": "Antarctic surface mosaic; some of the area lies beyond the app's map latitude limit.",
+      "vertical_datum": "WGS84 ellipsoid"
+    },
+    "copernicus-glo30": {
+      "name": "Copernicus DEM GLO-30",
+      "provider": "European Union / ESA",
+      "region": "Worldwide land",
+      "kind": "surface model",
+      "resolution": "About 30 m",
+      "reference_url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+      "coverage": "Public release covers most land; some tiles are withheld and oceans have no tiles. GLO-90 covers land gaps at a coarser grid spacing.",
+      "vertical_datum": "EGM2008",
+      "licence": "Copernicus DEM GLO-30 free and open licence; attribution required",
+      "endpoint": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html"
+    },
+    "fabdem": {
+      "name": "FABDEM V1-2",
+      "provider": "University of Bristol / Fathom",
+      "region": "Worldwide land",
+      "kind": "corrected surface model",
+      "resolution": "About 30 m",
+      "reference_url": "https://research-information.bris.ac.uk/en/datasets/fabdem-v1-2/",
+      "coverage": "Modelled removal of buildings and forest from Copernicus DEM.",
+      "licence": "CC BY-NC-SA 4.0; commercial licensing available separately"
+    },
+    "opentopography": {
+      "name": "OpenTopography Data Catalog",
+      "provider": "OpenTopography",
+      "region": "Multiple continents",
+      "kind": "elevation collection",
+      "resolution": "Varies by dataset",
+      "reference_url": "https://portal.opentopography.org/dataCatalog",
+      "coverage": "Search for contributed regional surveys; access and licences vary by dataset."
+    },
+    "ireland-gsi-lidar": {
+      "name": "Open Topographic LiDAR DTM",
+      "provider": "Geological Survey Ireland and survey partners",
+      "region": "Ireland",
+      "kind": "bare-earth",
+      "resolution": "1 m GSI product; partner survey grids vary",
+      "reference_url": "https://data.gov.ie/dataset/open-topographic-lidar-data",
+      "coverage": "Project-based coverage. The portal lists multiple DTM and DSM services.",
+      "access": "Official Data Download viewer for survey files. Sampled ImageServer layers are 8-bit hillshades, so use the source terrain downloads for numeric elevations.",
+      "endpoint": "https://dcenr.maps.arcgis.com/apps/webappviewer/index.html?id=b7c4b0e763964070ad69bf8c1572c9f5",
+      "service_directory": "https://gsi.geodata.gov.ie/imagehost/rest/services/Lidar"
+    },
+    "northern-ireland-osni": {
+      "name": "OSNI Digital Terrain Model",
+      "provider": "Ordnance Survey of Northern Ireland",
+      "region": "Northern Ireland",
+      "kind": "bare-earth",
+      "resolution": "50 m for the open national grid",
+      "reference_url": "https://ckan.publishing.service.gov.uk/dataset/osni-open-data-50m-dtm5",
+      "coverage": "Low-resolution reference covering Northern Ireland. Check separate OSNI products for finer terrain.",
+      "access": "Download through the government data catalogue."
+    },
+    "portugal-dgt-lidar": {
+      "name": "LiDAR Modelo Digital do Terreno",
+      "provider": "Direção-Geral do Território",
+      "region": "Mainland Portugal",
+      "kind": "bare-earth",
+      "resolution": "0.5 m and 2 m",
+      "reference_url": "https://www.dgterritorio.gov.pt/descarregamento-de-dados-lidar-de-portugal-continental",
+      "coverage": "Mainland survey. The published bulk selection limit is about 200 square kilometres per request.",
+      "access": "Select the terrain GeoTIFFs in the DGT Data Centre.",
+      "endpoint": "https://cdd.dgterritorio.gov.pt/dgt-fe/catalogos/colecoes?filter=LiDAR+-+Modelos+Digitais+do+Relevo"
+    },
+    "poland-gugik-nmt": {
+      "name": "Numeryczny Model Terenu (NMT)",
+      "provider": "Head Office of Geodesy and Cartography (GUGiK)",
+      "region": "Poland",
+      "kind": "bare-earth",
+      "resolution": "1 m LiDAR grid; separate 5 m product",
+      "reference_url": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-terenu-nmt/",
+      "coverage": "National terrain service. Check coverage at coastlines and borders.",
+      "access": "Public OGC WCS GeoTIFF. Choose the coverage identifier corresponding to the desired height reference. A 256 × 256 float GeoTIFF was verified around Warsaw with DTM_PL-KRON86-NH_TIFF in EPSG:2180.",
+      "endpoint": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModelFormatTIFF",
+      "vertical_datum": "PL-KRON86-NH or PL-EVRF2007-NH, depending on coverage"
+    },
+    "czechia-cuzk-dmr5g": {
+      "name": "DMR 5G terrain service",
+      "provider": "Czech Office for Surveying, Mapping and Cadastre (ČÚZK)",
+      "region": "Czechia",
+      "kind": "bare-earth",
+      "resolution": "2 m ImageServer pixel size",
+      "reference_url": "https://geoportal.gov.cz/php/micka/record/basic/CZ-CUZK-AGS-DMR5G?dlang=eng",
+      "coverage": "National terrain service derived from DMR 5G.",
+      "access": "Public ArcGIS ImageServer. Request float elevation and disable display raster functions for terrain export. A 256 × 256 float GeoTIFF was verified around Prague with the None raster function.",
+      "endpoint": "https://ags.cuzk.gov.cz/arcgis2/rest/services/dmr5g/ImageServer",
+      "vertical_datum": "Baltic Vertical Datum after Adjustment (Bpv)",
+      "adapter": "arcgis-image-server",
+      "search_bounds": [
+        12.08,
+        48.55,
+        18.88,
+        51.07
+      ],
+      "raster_function": "None",
+      "attribution": "ČÚZK, DMR 5G terrain, Czech Office for Surveying, Mapping and Cadastre. https://geoportal.gov.cz/php/micka/record/basic/CZ-CUZK-AGS-DMR5G?dlang=eng"
+    },
+    "slovenia-gurs-dmr": {
+      "name": "LiDAR Digitalni Model Reliefa (DMR)",
+      "provider": "Surveying and Mapping Authority of Slovenia",
+      "region": "Slovenia",
+      "kind": "bare-earth",
+      "resolution": "0.5 m DMR product; earlier 1 m model",
+      "reference_url": "https://www.e-prostor.gov.si/podrocja/drzavni-topografski-sistem/daljinsko-zaznavanje/?acitem=2619-2625",
+      "coverage": "Official nationwide LiDAR programme. Confirm the edition available for the selected area.",
+      "access": "The 0.5 m DMR is listed as LAZ and requires gridding for use in a raster downloader.",
+      "endpoint": "https://clss.si/"
+    },
+    "belgium-flanders-dhm": {
+      "name": "Digitaal Hoogtemodel Vlaanderen II DTM",
+      "provider": "Digitaal Vlaanderen",
+      "region": "Flanders, Belgium",
+      "kind": "bare-earth",
+      "resolution": "1 m",
+      "reference_url": "https://download.vlaanderen.be/product/939-digitaal-hoogtemodel-vlaanderen-ii-dtm-raster-1-mper",
+      "coverage": "Flanders. Use the terrain product and its sheet index.",
+      "access": "Select raster download tiles through Digitaal Vlaanderen."
+    },
+    "belgium-wallonia-mnt": {
+      "name": "Modèle Numérique de Terrain 2021–2022",
+      "provider": "Service public de Wallonie",
+      "region": "Wallonia, Belgium",
+      "kind": "bare-earth",
+      "resolution": "0.5 m",
+      "reference_url": "https://geoportail.wallonie.be/catalogue/1eafd629-0b5e-4816-a496-e69676eae65b.html",
+      "coverage": "Walloon LiDAR coverage. Heights in a few gaps, including some water bodies, are interpolated.",
+      "access": "Consult the regional catalogue's access links and choose the MNT data.",
+      "vertical_datum": "Deuxième Nivellement Général (EPSG:5710)"
+    },
+    "austria-bev-dgm": {
+      "name": "Digitales Geländehöhenmodell (DGM)",
+      "provider": "Federal Office of Metrology and Surveying (BEV)",
+      "region": "Austria",
+      "kind": "bare-earth",
+      "resolution": "Depends on grid product",
+      "reference_url": "https://www.bev.gv.at/Services/Downloads/Produktbezogene-Downloads/Unentgeltliche-Produkte/DGM.html",
+      "coverage": "Austria's national model. State surveys may offer finer terrain locally.",
+      "access": "Select the open terrain raster product and check its format and grid spacing."
+    },
+    "denmark-dhm-terraen": {
+      "name": "Danmarks Højdemodel (DHM/Terræn)",
+      "provider": "Danish Agency for Climate Data",
+      "region": "Denmark",
+      "kind": "bare-earth",
+      "resolution": "0.4 m",
+      "reference_url": "https://dataforsyningen.dk/asset/PDF/produkt_dokumentation/dk_dhm_terraen_v2_1_aug_2016.pdf",
+      "coverage": "National LiDAR terrain model. Confirm current edition and service terms before integration.",
+      "access": "Product specification and Dataforsyningen discovery portal.",
+      "endpoint": "https://dataforsyningen.dk/",
+      "vertical_datum": "DVR90"
+    },
+    "argentina-ign-mde-ar": {
+      "name": "MDE-Ar and local 5 m terrain products",
+      "provider": "Instituto Geográfico Nacional",
+      "region": "Argentina",
+      "kind": "elevation collection",
+      "resolution": "30 m national MDE-Ar; 5 m local products",
+      "reference_url": "https://www.ign.gob.ar/NuestrasActividades/Geodesia/ModeloDigitalElevaciones/Introduccion",
+      "coverage": "The national product is satellite-derived. Where available, select the 5 m MDT ground product for terrain.",
+      "access": "Download via the IGN product pages and check the footprints of the finer products."
+    },
+    "colombia-igac-dtm": {
+      "name": "IGAC digital terrain models",
+      "provider": "Instituto Geográfico Agustín Codazzi",
+      "region": "Colombia",
+      "kind": "elevation collection",
+      "resolution": "Project-dependent",
+      "reference_url": "https://www.igac.gov.co/datos-abiertos/datos-abiertos-geoespaciales",
+      "coverage": "The national mapping institute publishes terrain products. Public availability and resolution depend on the project.",
+      "access": "Use the official portal to locate individual terrain products. A stable numeric elevation endpoint has yet to be validated."
+    },
+    "chile-magallanes-dem": {
+      "name": "Magallanes regional elevation model",
+      "provider": "Geoportal de Chile",
+      "region": "Magallanes, Chile",
+      "kind": "satellite-derived elevation",
+      "resolution": "See dataset metadata",
+      "reference_url": "https://geoportal.cl/index.php/geoportal/catalog/35427/dem-alos-palsar-region-de-magallanes-y-de-la-antartica-chilena",
+      "coverage": "Regional catalogue entry. Check provider metadata for actual native elevation detail and extent.",
+      "access": "Regional Geoportal catalogue. Numeric access has yet to be validated."
+    },
+    "caribbean-usgs-3dep": {
+      "name": "3DEP Caribbean LiDAR acquisitions",
+      "provider": "US Geological Survey",
+      "region": "Puerto Rico and U.S. Virgin Islands",
+      "kind": "bare-earth",
+      "resolution": "Acquisition-dependent",
+      "reference_url": "https://www.usgs.gov/supplemental-appropriations-for-disaster-recovery-activities/acquisition-and-publication-3d-0",
+      "coverage": "Published acquisition blocks and newer surveys must be checked at the selected location.",
+      "access": "USGS 3DEP discovery. Check numeric service coverage and local vertical datums before extending the existing U.S. downloader."
+    },
+    "caribbean-netherlands-ahn": {
+      "name": "Caribbean Netherlands elevation surveys",
+      "provider": "Actueel Hoogtebestand Nederland / Beeldmateriaal",
+      "region": "Caribbean Netherlands",
+      "kind": "elevation collection",
+      "resolution": "Survey-dependent",
+      "reference_url": "https://www.ahn.nl/dataroom-caribisch-nederland",
+      "coverage": "Separate regional coverage from mainland AHN. The linked data room identifies survey products.",
+      "access": "Discovery and point-cloud viewers. Public raster downloads need verification."
+    },
+    "taiwan-moi-dtm": {
+      "name": "Ministry of the Interior 20 m DTM",
+      "provider": "Taiwan Ministry of the Interior",
+      "region": "Taiwan",
+      "kind": "bare-earth",
+      "resolution": "20 m",
+      "reference_url": "https://data.gov.tw/dataset/35430/",
+      "coverage": "Island-wide grid. Check the edition and downloadable tile coverage.",
+      "access": "Government open-data resource links; the publisher describes the grid point coordinates and heights."
+    },
+    "hong-kong-landsd-dtm": {
+      "name": "Digital Terrain Model",
+      "provider": "Hong Kong Lands Department",
+      "region": "Hong Kong",
+      "kind": "bare-earth",
+      "resolution": "5 m",
+      "reference_url": "https://data.gov.hk/en-data/dataset/hk-landsd-openmap-5m-grid-dtm/resource/d696b7ac-20e4-4ffe-a5cf-cf97334d974a",
+      "coverage": "Hong Kong terrain product distributed via the Common Spatial Data Infrastructure.",
+      "access": "Use the CSDI downloadable dataset and check its format and height reference.",
+      "endpoint": "https://portal.csdi.gov.hk/csdi-webpage/dataset/landsd_rcd_1638158088368_93806"
+    },
+    "india-nrsc-cartodem": {
+      "name": "Cartosat-1 DEM",
+      "provider": "ISRO / National Remote Sensing Centre",
+      "region": "India",
+      "kind": "satellite-derived elevation",
+      "resolution": "About 30 m",
+      "reference_url": "https://data.gov.in/catalog/digital-elevation-model-dem-generated-cartosat-1-satellite-data-india",
+      "coverage": "Satellite product. Confirm coverage and edition via Bhuvan.",
+      "access": "Bhuvan Store. Confirm registration, terms and access before automation.",
+      "endpoint": "https://bhuvan-app1.nrsc.gov.in/2dresources/bhuvanstore.php"
+    },
+    "vietnam-mekong-topodem": {
+      "name": "Mekong Delta TopoDEM",
+      "provider": "Mekong Delta TopoDEM research team",
+      "region": "Mekong Delta and surroundings, Vietnam",
+      "kind": "topographic elevation model",
+      "resolution": "See dataset metadata",
+      "reference_url": "https://zenodo.org/records/18348609",
+      "coverage": "Regional sea-level-referenced research model for low-lying terrain.",
+      "access": "Download the published TopoDEM archive from the repository. Check the model's resolution and sea-level reference before merging."
+    },
+    "somalia-rcmrd-srtm": {
+      "name": "Somalia SRTM DEM",
+      "provider": "Regional Centre for Mapping of Resources for Development",
+      "region": "Somalia",
+      "kind": "radar-derived elevation",
+      "resolution": "About 30 m",
+      "reference_url": "https://opendata.rcmrd.org/datasets/8d6f7539d7bd4e2dbe84e72f7a6e4014/about",
+      "coverage": "Regional distribution of an SRTM-derived DEM. Comparable satellite detail to other SRTM products.",
+      "access": "Check raster download options in the RCMRD catalogue."
+    },
+    "american-samoa-noaa-topobathy": {
+      "name": "2022 NOAA NGS Tutuila Topobathy LiDAR DEM",
+      "provider": "NOAA National Geodetic Survey",
+      "region": "Tutuila, American Samoa",
+      "kind": "topographic and bathymetric model",
+      "resolution": "See NOAA product metadata",
+      "reference_url": "https://chs.coast.noaa.gov/htdata/raster5/elevation/NGS_Tutuila_AS_Topobathy_2022_10093/index.html",
+      "coverage": "Local island and nearshore survey. Contains both land heights and underwater elevations.",
+      "access": "NOAA Digital Coast bulk rasters. Check shoreline masks and vertical reference before using with land-only sources."
+    },
+    "global-gedtm30": {
+      "name": "Global Ensemble Digital Terrain Model (GEDTM30)",
+      "provider": "Yu-Feng Ho and Tomislav Hengl, distributed by OpenTopography",
+      "region": "Worldwide land",
+      "kind": "modelled bare-earth terrain",
+      "resolution": "About 30 m",
+      "reference_url": "https://portal.opentopography.org/datasetMetadata?otCollectionID=OT.082025.4326.1",
+      "coverage": "Global model derived from satellite products and ground-elevation observations. Evaluate against Mapzen before using as a fallback.",
+      "access": "OpenTopography offers area extracts and bulk download.",
+      "vertical_datum": "EGM2008 geoid"
+    },
+    "global-copernicus-glo90": {
+      "name": "Copernicus DEM GLO-90",
+      "provider": "European Union / ESA",
+      "region": "Worldwide land",
+      "kind": "surface model",
+      "resolution": "3 arc-seconds (about 90 m at the equator)",
+      "reference_url": "https://registry.opendata.aws/copernicus-dem/",
+      "coverage": "Global land coverage, including land gaps in the public GLO-30 release. Ocean has no tiles.",
+      "access": "Public cloud-optimized GeoTIFF archive. Follow Copernicus attribution requirements.",
+      "vertical_datum": "EGM2008"
+    },
+    "global-jaxa-aw3d30": {
+      "name": "ALOS World 3D 30 m (AW3D30)",
+      "provider": "JAXA",
+      "region": "Worldwide land",
+      "kind": "optical satellite surface model",
+      "resolution": "1 arc-second (about 30 m at the equator)",
+      "reference_url": "https://eolp.jaxa.jp/research/ALOS_Global_DSM_dataset.html",
+      "coverage": "Global land product. Check tile versions and source/mask flags for fill data, voids and polar limits.",
+      "access": "JAXA tile portal. Confirm its terms and account requirements before automating downloads.",
+      "vertical_datum": "EGM96"
+    },
+    "global-nasadem": {
+      "name": "NASADEM Merged DEM",
+      "provider": "NASA LP DAAC",
+      "region": "Land between 56° S and 60° N",
+      "kind": "radar-derived elevation",
+      "resolution": "1 arc-second (about 30 m at the equator)",
+      "reference_url": "https://data.nasa.gov/dataset/nasadem-merged-dem-global-1-arc-second-v001",
+      "coverage": "Reprocessed SRTM coverage with gap filling. Additional data is required beyond the stated latitude band.",
+      "access": "NASA Earthdata distributes one-degree tiles. Check the source flags and access requirements.",
+      "vertical_datum": "EGM96"
+    },
+    "global-noaa-etopo": {
+      "name": "ETOPO 2022 Global Relief Model",
+      "provider": "NOAA NCEI",
+      "region": "Worldwide land and ocean, including the poles",
+      "kind": "topographic and bathymetric model",
+      "resolution": "15 arc-seconds (about 460 m at the equator); coarser editions also available",
+      "reference_url": "https://www.ncei.noaa.gov/products/etopo-global-relief-model",
+      "coverage": "Planet-wide coarse relief. Use the ice-surface edition for visible relief on ice sheets. Fine shorelines and channels need other data.",
+      "access": "GeoTIFF or NetCDF archives and a geographic subset viewer. Check source-ID grids for provenance."
+    },
+    "global-gebco-grid": {
+      "name": "GEBCO 2026 Grid",
+      "provider": "GEBCO / IHO / UNESCO-IOC",
+      "region": "Worldwide land and ocean, including the poles",
+      "kind": "topographic and bathymetric model",
+      "resolution": "15 arc-seconds (about 460 m at the equator)",
+      "reference_url": "https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid",
+      "coverage": "Planet-wide coarse relief with varying seabed survey quality. Broad bathymetry reference; individual channels need a finer source.",
+      "access": "Global archive and area downloads. Inspect the accompanying Type Identifier grid and use the published terms.",
+      "endpoint": "https://download.gebco.net/"
+    },
+    "africa-deafrica-copernicus": {
+      "name": "Digital Earth Africa Copernicus DEM",
+      "provider": "Digital Earth Africa / ESA",
+      "region": "Africa",
+      "kind": "surface model",
+      "resolution": "1 and 3 arc-seconds (about 30 m and 90 m at the equator)",
+      "reference_url": "https://docs.digitalearthafrica.org/en/latest/data_specs/COP_DEM_specs.html",
+      "coverage": "African distribution of GLO-30 Public and GLO-90. Check the regional footprints and prefer GLO-90 only where needed.",
+      "access": "Digital Earth Africa publishes cloud data and product metadata; this is a regional distribution of Copernicus, so it adds access rather than survey detail.",
+      "vertical_datum": "EGM2008"
+    },
+    "africa-deafrica-srtm": {
+      "name": "Digital Earth Africa SRTM DEM",
+      "provider": "Digital Earth Africa / USGS and NASA",
+      "region": "Africa",
+      "kind": "radar-derived elevation",
+      "resolution": "1 arc-second (about 30 m at the equator)",
+      "reference_url": "https://docs.digitalearthafrica.org/en/latest/data_specs/SRTM_DEM_specs.html",
+      "coverage": "Continental SRTM distribution. Compare against Copernicus; this is another satellite model.",
+      "access": "Published cloud product and metadata. Use the elevation band rather than derivative layers."
+    },
+    "south-africa-capetown-dtm": {
+      "name": "Cape Town Elevation DTM",
+      "provider": "City of Cape Town",
+      "region": "Cape Town, South Africa",
+      "kind": "bare-earth",
+      "resolution": "2 m",
+      "reference_url": "https://cityimg.capetown.gov.za/erdas-iws/esri/GeoSpatial%20Datasets/rest/services/Elevation_DTM_2m/MapServer",
+      "coverage": "Local municipal model. The published MapServer identifies the product's extent.",
+      "access": "MapServer is useful for discovery. A raw numeric raster distribution needs verification."
+    },
+    "madagascar-rcmrd-dem": {
+      "name": "Madagascar Digital Elevation Model",
+      "provider": "RCMRD GMES and Africa Geoportal",
+      "region": "Madagascar",
+      "kind": "elevation model",
+      "resolution": "See provider metadata",
+      "reference_url": "https://gmesgeoportal.rcmrd.org/maps/rcmrd%3A%3Amadagascar-digital-elevation-model-/explore",
+      "coverage": "Regional metadata record. Confirm its source and resolution before treating it as finer than global products.",
+      "access": "Geoportal item. Verify availability of numeric raster files."
+    },
+    "asia-nasa-hma-8m": {
+      "name": "High Mountain Asia 8 m optical DEM mosaics",
+      "provider": "NASA NSIDC DAAC",
+      "region": "Tien Shan and Hindu Kush to the eastern Himalaya",
+      "kind": "optical satellite surface model",
+      "resolution": "8 m",
+      "reference_url": "https://nsidc.org/data/data-access-tool/HMA_DEM8m_MOS/versions/1",
+      "coverage": "Regional stereo imagery mosaic. Check coverage, voids and the published tile index. Surface includes snow and ice.",
+      "access": "Use NASA Earthdata access and select the mosaic product."
+    },
+    "philippines-lipad": {
+      "name": "LiPAD LiDAR terrain surveys",
+      "provider": "University of the Philippines DREAM / Phil-LiDAR",
+      "region": "Philippines",
+      "kind": "bare-earth",
+      "resolution": "Varies by survey",
+      "reference_url": "https://lipad.dream.upd.edu.ph/",
+      "coverage": "The portal lists terrain rasters and point clouds; high-resolution coverage is project based.",
+      "access": "Use the LiDAR data request route. Confirm registration, permitted use and release for the area."
+    },
+    "china-gscloud-aster": {
+      "name": "ASTER GDEM distribution",
+      "provider": "Geospatial Data Cloud, Chinese Academy of Sciences",
+      "region": "China and wider ASTER coverage",
+      "kind": "optical satellite surface model",
+      "resolution": "About 30 m",
+      "reference_url": "https://www.gscloud.cn/sources/details/302",
+      "coverage": "National portal distribution of the satellite DEM. This is a discovery route; use the source edition metadata.",
+      "access": "Check portal account requirements and the terms for the selected ASTER release."
+    },
+    "mongolia-ncdc-dem": {
+      "name": "Mongolia 30 m DEM",
+      "provider": "National Cryosphere Desert Data Center",
+      "region": "Mongolia",
+      "kind": "elevation model",
+      "resolution": "30 m published grid",
+      "reference_url": "https://www.ncdc.ac.cn/portal/metadata/d9ae7855-2759-42c6-b653-6ca64662365a",
+      "coverage": "Mongolia-specific product record. Validate input source lineage before interpreting its native detail.",
+      "access": "Repository metadata and product access. Confirm redistribution and download requirements."
+    },
+    "malaysia-jupem-topography": {
+      "name": "JUPEM digital topographic products",
+      "provider": "Department of Survey and Mapping Malaysia (JUPEM)",
+      "region": "Malaysia",
+      "kind": "elevation collection",
+      "resolution": "Varies by product",
+      "reference_url": "https://ebiz.jupem.gov.my/Produk/DataTopografiDigital",
+      "coverage": "Government product catalogue. Check the available terrain products and their footprints.",
+      "access": "Official eBiz catalogue. A public bulk numeric terrain endpoint and reuse terms need verification."
+    },
+    "south-korea-ngii-elevation": {
+      "name": "NGII surveyed elevation holdings",
+      "provider": "National Geographic Information Institute",
+      "region": "South Korea",
+      "kind": "elevation collection",
+      "resolution": "Varies by survey",
+      "reference_url": "https://www.data.go.kr/data/15067637/fileData.do",
+      "coverage": "Government inventory of surveyed elevation holdings, with product coverage to be checked separately.",
+      "access": "The linked download is a holdings list; obtain the elevation raster through the relevant NGII product route."
+    },
+    "turkiye-hgm-elevation": {
+      "name": "Grid elevation products",
+      "provider": "General Directorate of Mapping (HGM)",
+      "region": "Türkiye",
+      "kind": "elevation collection",
+      "resolution": "Varies by product",
+      "reference_url": "https://www.harita.gov.tr/urunler/yukseklik-verileri-grid/1",
+      "coverage": "Government elevation product directory. Verify grid specification and footprint for each edition.",
+      "access": "Check product ordering and reuse terms. Anonymous bulk access has yet to be verified."
+    },
+    "ecuador-igm-mdt": {
+      "name": "Modelo Digital del Terreno",
+      "provider": "Instituto Geográfico Militar",
+      "region": "Ecuador",
+      "kind": "bare-earth",
+      "resolution": "Varies by product",
+      "reference_url": "https://www.datosabiertos.gob.ec/dataset/modelo-digital-del-terreno-mdt-de-ecuador",
+      "coverage": "Official national catalogue entry. Confirm the product's actual footprint and finer survey coverage.",
+      "access": "Search the linked government resources and the IGM download manager.",
+      "endpoint": "https://www.geoportaligm.gob.ec/proyecto_nacional/"
+    },
+    "uruguay-ide-mdt": {
+      "name": "National Modelo Digital del Terreno",
+      "provider": "Infraestructura de Datos Espaciales de Uruguay",
+      "region": "Uruguay",
+      "kind": "bare-earth",
+      "resolution": "2.5 m",
+      "reference_url": "https://catalogodatos.gub.uy/dataset/ide-ortoimagen-mdt-de-cobertura-nacional",
+      "coverage": "Nationwide terrain tiles of about 5 km square.",
+      "access": "The public GeoJSON grid returned 6,597 features with a separate mdt_geotiff download link for each sheet. The provider returned a TIFF header, but range reads timed out during both map-grid tests. Use the automatic global fallback until a reliable download workflow is verified.",
+      "licence": "Licencia de Datos Abiertos de Uruguay",
+      "endpoint": "https://catalogodatos.gub.uy/dataset/cd4b81ab-3943-4bc5-8075-bb1fab4bef9c/resource/e33f0906-3b82-4a98-ad83-c9862eb5e86e/download/mdt_nacional_grilla.geojson"
+    },
+    "el-salvador-marn-mdt": {
+      "name": "MARN elevation model",
+      "provider": "Ministry of Environment and Natural Resources",
+      "region": "El Salvador",
+      "kind": "elevation model",
+      "resolution": "See technical sheet",
+      "reference_url": "https://d3.snet.gob.sv/documentos_files/09%20Ficha%20de%20generaci%C3%B3n%20de%20modelo%20de%20elevaci%C3%B3n.pdf",
+      "coverage": "Official model documentation. Check coverage, acquisition method and observed data gaps.",
+      "access": "The technical sheet documents the model. Verify the current raster download route in the MARN portal.",
+      "endpoint": "https://d3.snet.gob.sv/"
+    },
+    "brazil-pernambuco-pe3d": {
+      "name": "Pernambuco Tridimensional (PE3D)",
+      "provider": "Government of Pernambuco / APAC",
+      "region": "Pernambuco, Brazil",
+      "kind": "elevation collection",
+      "resolution": "Varies by product",
+      "reference_url": "https://www.apac.pe.gov.br/pe3d",
+      "coverage": "State survey programme, separate from the national satellite products. Select MDT ground elevations.",
+      "access": "Consult the state project portal for the terrain product, spatial index and redistribution terms."
+    },
+    "brazil-saopaulo-geosampa": {
+      "name": "GeoSampa MDT 2017",
+      "provider": "City of São Paulo",
+      "region": "São Paulo municipality, Brazil",
+      "kind": "bare-earth",
+      "resolution": "See tile metadata",
+      "reference_url": "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/geoprodam/api/records/03944df3-cd3c-4ea1-bbe8-44732d6f8be4",
+      "coverage": "Municipal terrain and surface model sheet index.",
+      "access": "Use the city grid and GeoSampa downloads. Check that the selected file is MDT ground terrain."
+    },
+    "jamaica-worldbank-dem": {
+      "name": "Jamaica Digital Elevation Model",
+      "provider": "World Bank Data Catalog",
+      "region": "Jamaica",
+      "kind": "elevation model",
+      "resolution": "30 m published grid",
+      "reference_url": "https://datacatalog.worldbank.org/search/dataset/0042299/jamaica-digital-elevation-model",
+      "coverage": "Island-wide elevation reference. The catalogue document does not establish a local LiDAR source.",
+      "access": "Download the listed raster.",
+      "licence": "CC BY 4.0"
+    },
+    "usgs-alaska-ifsar": {
+      "name": "3DEP Alaska IfSAR DEM",
+      "provider": "US Geological Survey",
+      "region": "Alaska, United States",
+      "kind": "bare-earth",
+      "resolution": "5 m",
+      "reference_url": "https://catalog.data.gov/dataset/5-meter-alaska-digital-elevation-models-dems-usgs-national-map-3dep-downloadable-data-coll",
+      "coverage": "Alaska terrain product. Check the project index and regional height reference.",
+      "access": "USGS The National Map download collection. Choose the IfSAR DEM and avoid the companion surface model.",
+      "endpoint": "https://apps.nationalmap.gov/datasets/"
+    },
+    "usgs-national-1arc": {
+      "name": "3DEP 1 arc-second DEM collection",
+      "provider": "US Geological Survey",
+      "region": "United States and participating insular areas",
+      "kind": "bare-earth",
+      "resolution": "1 arc-second (about 30 m at the equator)",
+      "reference_url": "https://catalog.data.gov/dataset/1-arc-second-digital-elevation-models-dems-usgs-national-map-3dep-downloadable-data-collec",
+      "coverage": "Broad product including Alaska, Hawaii and eligible U.S. island territories. Check the index and use finer local 3DEP terrain where available.",
+      "access": "USGS National Map download collection. The current in-app U.S. automatic search is limited to the contiguous area."
+    },
+    "australia-ga-lidar-5m": {
+      "name": "Australian LiDAR 5 m DEM coverage service",
+      "provider": "Geoscience Australia",
+      "region": "Australia",
+      "kind": "bare-earth",
+      "resolution": "5 m published grid",
+      "reference_url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/22be4b55-2466-4320-e053-10a3070a5236",
+      "coverage": "National service built from merged LiDAR and other projects. Check measured footprint, gaps and geographic extent.",
+      "access": "Public WCS capabilities verified; the WCS 2.0 coverage identifier is Coverage1. Confirm numeric output and service limits before integration.",
+      "endpoint": "https://services.ga.gov.au/gis/services/DEM_LiDAR_5m_2025/MapServer/WCSServer",
+      "licence": "CC BY 4.0"
+    },
+    "australia-ga-srtm": {
+      "name": "Australian Smoothed SRTM DEM",
+      "provider": "Geoscience Australia / Digital Earth Australia",
+      "region": "Australia",
+      "kind": "processed radar-derived terrain",
+      "resolution": "1 arc-second",
+      "reference_url": "https://knowledge.dea.ga.gov.au/data/external-data/ga-srtm-1-second-dem/",
+      "coverage": "National satellite-based elevation product. Select the DEM variant for the intended use and prefer LiDAR where available.",
+      "access": "Data archive details and named products are documented in the DEA Knowledge Hub."
+    },
+    "french-polynesia-mnt": {
+      "name": "Modèles Numériques de Terrain des îles",
+      "provider": "French Polynesia public data catalogue",
+      "region": "French Polynesia",
+      "kind": "bare-earth",
+      "resolution": "Varies by island",
+      "reference_url": "https://www.data.gouv.fr/datasets/modeles-numeriques-de-terrain-mnt-des-iles-de-la-polynesie-francaise",
+      "coverage": "Published island products. Check which islands have data and the declared height reference.",
+      "access": "Use the catalogue's linked terrain downloads and metadata."
+    },
+    "pacific-cnmi-cudem": {
+      "name": "Northern Mariana Islands CUDEM",
+      "provider": "NOAA NCEI",
+      "region": "Northern Mariana Islands",
+      "kind": "topographic and bathymetric model",
+      "resolution": "1/9 arc-second (about 3 m north–south)",
+      "reference_url": "https://chs.coast.noaa.gov/htdata/raster5/elevation/NCEI_ninth_Topobathy_CNMI_9560/",
+      "coverage": "Local land and nearshore tiles. Contains underwater elevations and may vary in source detail.",
+      "access": "Public numeric GeoTIFF, tile index and VRT. Check the grid and datum before merging with other elevation sources."
+    },
+    "pacific-guam-noaa": {
+      "name": "Guam NCMP topobathy survey",
+      "provider": "US Army Corps of Engineers / NOAA Digital Coast",
+      "region": "Guam",
+      "kind": "topographic and bathymetric survey",
+      "resolution": "See survey metadata",
+      "reference_url": "https://portal.opentopography.org/noaaDataset?noaaID=551",
+      "coverage": "A local coastal survey. Coverage follows the published footprint.",
+      "access": "NOAA data distributed via OpenTopography. Verify the available point classes or gridded products and vertical datum."
+    },
+    "france-rge-alti": {
+      "name": "RGE ALTI terrain model",
+      "provider": "Institut national de l’information géographique et forestière (IGN)",
+      "region": "Metropolitan France and covered overseas departments",
+      "kind": "bare-earth",
+      "resolution": "1 m and 5 m",
+      "reference_url": "https://www.data.gouv.fr/datasets/rge-alti-r",
+      "coverage": "Check the distribution index for the available territory, edition and vertical reference. This extends the recorded France sources beyond the LiDAR HD product.",
+      "access": "Choose the terrain raster and the relevant departmental archive.",
+      "licence": "Etalab Open Licence 2.0"
+    },
+    "italy-ingv-tinitaly": {
+      "name": "TINITALY v1.1",
+      "provider": "Istituto Nazionale di Geofisica e Vulcanologia",
+      "region": "Italy",
+      "kind": "elevation model",
+      "resolution": "10 m",
+      "reference_url": "https://data.ingv.it/dataset/807",
+      "coverage": "National mosaic including the main islands. Compare with finer regional surveys where available.",
+      "access": "Official tile distribution and documentation.",
+      "endpoint": "https://tinitaly.pi.ingv.it/"
+    },
+    "sweden-lantmateriet-dtm": {
+      "name": "Markhöjdmodell",
+      "provider": "Lantmäteriet",
+      "region": "Sweden",
+      "kind": "bare-earth",
+      "resolution": "1 m",
+      "reference_url": "https://www2.lantmateriet.se/en/geodata/our-products/product-list/elevation-model-download/",
+      "coverage": "National ground elevation grid. Check product extent and release.",
+      "access": "A public STAC request near Stockholm returned a terrain COG link. An anonymous byte-range request on that COG returned HTTP 401; check registered access and terms.",
+      "endpoint": "https://api.lantmateriet.se/stac-hojd/v1/collections/dtm-cog",
+      "vertical_datum": "RH2000"
+    },
+    "estonia-maaruum-dtm": {
+      "name": "Estonian digital terrain models",
+      "provider": "Estonian Land and Spatial Development Board",
+      "region": "Estonia",
+      "kind": "bare-earth",
+      "resolution": "1 m, 5 m and 10 m products",
+      "reference_url": "https://geoportaal.maaruum.ee/eng/spatial-data/elevation-data/download-elevation-data-p664.html",
+      "coverage": "Download by map sheet for the highest resolution. Coarser national rasters are also available.",
+      "access": "Open GeoTIFF or XYZ tiles. The provider documents a mass-download route and requires source and extraction-date attribution."
+    },
+    "latvia-lgia-dtm": {
+      "name": "Digital terrain model from airborne laser scanning",
+      "provider": "Latvian Geospatial Information Agency",
+      "region": "Latvia",
+      "kind": "bare-earth",
+      "resolution": "1 m product",
+      "reference_url": "https://www.lgia.gov.lv/en/Digit%C4%81lais%20reljefa%20modelis",
+      "coverage": "Airborne laser terrain product. Check the available resolution, sheet and licence.",
+      "access": "Agency product page and open-data portal. Confirm access to the 1 m edition for the intended use."
+    },
+    "slovakia-dmr5": {
+      "name": "Digitálny model reliéfu DMR 5.0",
+      "provider": "Slovak geodetic and mapping authorities",
+      "region": "Slovakia",
+      "kind": "bare-earth",
+      "resolution": "1 m",
+      "reference_url": "https://data.slovensko.sk/datasety/cdfebbf0-d324-43fb-abc2-e04505b293f0",
+      "coverage": "National LiDAR ground model. Check the release and selected footprints.",
+      "access": "Official open-data catalogue and ZBGIS download routes.",
+      "endpoint": "https://www.skgeodesy.sk/geoportal/zbgis/lls/"
+    },
+    "luxembourg-dtm-2024": {
+      "name": "ElevationGridCoverage DTM 2024",
+      "provider": "Luxembourg Administration du cadastre et de la topographie",
+      "region": "Luxembourg",
+      "kind": "bare-earth",
+      "resolution": "0.5 m",
+      "reference_url": "https://data.public.lu/fr/datasets/inspire-annex-ii-theme-elevation-elevationgridcoverage-dtm-2024/",
+      "coverage": "National ground elevation coverage, distinct from the surface model and original point cloud.",
+      "access": "National INSPIRE product. The provider identifies a cloud-optimized terrain raster in EPSG:2169. The catalogue links include the coverage GML and a rendered WMS; confirm the actual COG download path separately."
+    },
+    "croatia-dgu-relief": {
+      "name": "Digitalni model reljefa",
+      "provider": "State Geodetic Administration",
+      "region": "Croatia",
+      "kind": "bare-earth",
+      "resolution": "Varies by edition",
+      "reference_url": "https://dgu.gov.hr/digitalni-model-reljefa/180",
+      "coverage": "Official terrain product description. Determine local grid spacing and coverage before use.",
+      "access": "Check the official distribution route and terms before promising automatic access."
+    },
+    "global-pgc-earthdem": {
+      "name": "EarthDEM",
+      "provider": "Polar Geospatial Center",
+      "region": "Selected non-polar land areas worldwide",
+      "kind": "optical satellite surface model",
+      "resolution": "2 m; coarser mosaic available",
+      "reference_url": "https://www.pgc.umn.edu/data/earthdem/",
+      "coverage": "The October 2025 release covers more than half of non-polar land. Check actual mosaic footprints.",
+      "access": "Restricted access for eligible applicants through NASA CSDA. This source cannot serve as a public fallback.",
+      "vertical_datum": "WGS84 ellipsoid"
+    },
+    "iceland-islandsdem": {
+      "name": "ÍslandsDEM",
+      "provider": "Natural Science Institute of Iceland",
+      "region": "Iceland",
+      "kind": "optical satellite surface model",
+      "resolution": "2 m",
+      "reference_url": "https://gatt.natt.is/geonetwork/srv/api/records/e6712430-a63c-4ae5-9158-c89d16da6361",
+      "coverage": "Iceland-wide mosaic processed by the national provider from ArcticDEM input.",
+      "access": "Use the national elevation catalogue and select the distribution for the required edition."
+    },
+    "new-caledonia-bdalti": {
+      "name": "BDALTI-NC",
+      "provider": "Government of New Caledonia",
+      "region": "New Caledonia",
+      "kind": "terrain model",
+      "resolution": "See product metadata",
+      "reference_url": "https://data.gouv.nc/explore/dataset/modele-numerique-de-terrain-bdalti-nc/",
+      "coverage": "Official local terrain product. Verify the edition and which islands are covered.",
+      "access": "Check the public data record for the numeric download and format."
+    },
+    "fiji-environment-dem": {
+      "name": "Fiji 1 arc-second elevation",
+      "provider": "Fiji Department of Environment / SPREP",
+      "region": "Fiji",
+      "kind": "satellite-derived elevation",
+      "resolution": "1 arc-second (about 30 m at the equator)",
+      "reference_url": "https://fiji-data.sprep.org/resource/1-arc-second-digital-elevation-model-and-hillshade",
+      "coverage": "Local distribution for Fiji. Use the DEM asset and check which islands have coverage.",
+      "access": "Environment Data Portal. The hillshade is a separate display product."
+    },
+    "fiji-nadi-dem": {
+      "name": "Nadi DEM 2025",
+      "provider": "Moana Data Service",
+      "region": "Nadi, Fiji",
+      "kind": "elevation model",
+      "resolution": "1 m published grid",
+      "reference_url": "https://kahutopacific.koordinates.com/layer/123721-nadi-dem-2025/",
+      "coverage": "Local survey in the Nadi area only. Check the footprint and choice of DEM versus DSM.",
+      "access": "Provider catalogue. Confirm licensing and download eligibility before use."
+    },
+    "malta-dtm": {
+      "name": "Malta Digital Terrain Model 2018",
+      "provider": "Malta public-sector data portal",
+      "region": "Maltese Islands",
+      "kind": "bare-earth",
+      "resolution": "1 m",
+      "reference_url": "https://portal.data.gov.mt/dataset/digital-terrain-model-2018",
+      "coverage": "Terrain-only raster from the 2018 LiDAR survey.",
+      "access": "Government listing provides a WCS download link. Verify endpoint access and service limits."
+    },
+    "albania-asig-surface": {
+      "name": "National digital surface model",
+      "provider": "State Authority for Geospatial Information (ASIG)",
+      "region": "Albania",
+      "kind": "surface model",
+      "resolution": "See published edition",
+      "reference_url": "https://geoportal.asig.gov.al/en/node/954",
+      "coverage": "National portal describes the DSM. Check its footprint and use ground terrain instead where available.",
+      "access": "ASIG national geoportal. Find the downloadable DSM and check terms and numeric access."
+    }
+  }
+}
