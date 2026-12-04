@@ -4,7 +4,7 @@ Map Maker exports terrain and tracing guides for Cities: Skylines II. The Apple 
 
 ## Export a location
 
-Open `dist/Map Maker.app`. Search for a place or click the world map to select a frame. Search selects the first match and lists alternatives below the search box. The established Cardiff frame is available under **Advanced Options → Cardiff Sample**.
+Open `dist/Map Maker.app`. Search for a place or click the world map to select a frame. Search selects the first match and lists alternatives below the search box. The app starts generic for any location; the established Cardiff frame is an optional sample under **Advanced Options → Cardiff Sample**.
 
 Choose an output folder and click **Export Maps**. The app downloads missing data and builds the package in the background. Use the progress display to follow the export, then click **Open Output** when it finishes. If a package folder with that name already exists, Map Maker asks before replacing the entire folder. The Cities: Skylines II preset always exports playable and world terrain together. Roads and water guides are optional. A Cities: Skylines II package includes **Water Setup.md** for applying sea level and placing sources in the editor.
 
@@ -24,7 +24,7 @@ Catalogue coverage includes worldwide relief from NOAA ETOPO and GEBCO, satellit
 
 The terrain exporter interpolates where its output is finer than the source and averages where it is coarser. Road and water guides use OpenFreeMap’s OpenStreetMap-derived vector tiles. Add protected barriers manually if using **Deepen mapped water**.
 
-**Cardiff Sample** loads the existing Cardiff configuration. If the sample cache is elsewhere, use **Choose Cardiff cache…** and select its `cache/cardiff` folder.
+**Cardiff Sample** loads the existing Cardiff configuration. If the sample cache is elsewhere, use **Choose source cache…** and select its `cache/cardiff` folder.
 
 ## Import into Cities: Skylines II
 

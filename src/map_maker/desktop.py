@@ -183,7 +183,7 @@ class MapMaker(QMainWindow):
         sources_button = QPushButton("Data Sources…")
         sources_button.clicked.connect(self.choose_sources)
         advanced.addWidget(sources_button)
-        self.cache_button = QPushButton("Choose Cardiff cache…")
+        self.cache_button = QPushButton("Choose source cache…")
         cache_button = self.cache_button
         cache_button.clicked.connect(self.choose_cache)
         advanced.addWidget(cache_button)
