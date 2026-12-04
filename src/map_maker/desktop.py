@@ -102,9 +102,9 @@ class MapMaker(QMainWindow):
         self.setWindowTitle("Map Maker")
         self.resize(990, 670)
         self.settings = QSettings("Map Maker", "Map Maker")
-        self.cardiff = load_project(RESOURCES / "examples/cardiff/project.json")
+        self.cardiff = None
         base = Path(sys.executable).resolve().parents[4] if getattr(sys, "frozen", False) else ROOT
-        self.cache = Path(self.settings.value("cache", str(base / "cache/cardiff")))
+        self.cache = Path(self.settings.value("cache", str(base / "cache")))
         self.destination = Path(self.settings.value("destination", str(Path.home() / "Downloads")))
         self.frame = frame_at(0, 20)
         self.has_location = False
@@ -338,7 +338,7 @@ class MapMaker(QMainWindow):
         general = bool(self.preset.currentIndex())
         self.general.setVisible(general)
         if self.sources is None:
-            self.cache_label.setText(f"Cardiff sample cache · {self.cache.name}")
+            self.cache_label.setText(f"Source cache · {self.cache.name}")
             self.cache_label.setToolTip(str(self.cache))
         else:
             count = len(self.sources.elevation) + len(self.sources.vectors())
@@ -347,8 +347,11 @@ class MapMaker(QMainWindow):
         self.cache_button.setVisible(self.sources is None)
         self.destination_label.setText(self.destination.name or str(self.destination))
         self.destination_label.setToolTip(str(self.destination))
-        ready = (source_status(self.cache, self.frame, self.cardiff) if self.sources is None
-                 else self.sources.readiness(self.frame, include_bed=True))
+        if self.sources is None:
+            ready = (source_status(self.cache, self.frame, self.cardiff) if self.cardiff is not None
+                     else MapSources().readiness(self.frame, include_bed=True))
+        else:
+            ready = self.sources.readiness(self.frame, include_bed=True)
         self.ready_layers = {key for key in LAYER_TITLES if ready[key]}
         checked = self.checked_frame == self.frame
         if not general:
@@ -414,6 +417,9 @@ class MapMaker(QMainWindow):
         self.reveal_button.setEnabled(self.last_export is not None)
 
     def open_cardiff(self):
+        self.cardiff = load_project(RESOURCES / "examples/cardiff/project.json")
+        base = Path(sys.executable).resolve().parents[4] if getattr(sys, "frozen", False) else ROOT
+        self.cache = Path(self.settings.value("cache", str(base / "cache/cardiff")))
         self.quality_label.hide()
         self.sources = None
         self.suggested_name = "Cardiff Maps"
@@ -429,7 +435,7 @@ class MapMaker(QMainWindow):
                 frame = load_project(path)
                 self.sources = load_project_sources(path)
                 self.quality_label.hide()
-                if self.sources is None and frame != self.cardiff:
+                if self.sources is None:
                     self.sources = MapSources()
                 self.suggested_name = path.stem
                 self.name.setText(path.stem)
@@ -569,7 +575,7 @@ class MapMaker(QMainWindow):
                           "regional_attribution": current.regional_attribution, "regional_frame": current.regional_frame}
             self.sources = MapSources(elevation, **vectors, attribution=attribution.text().strip(), **detail)
             self.quality_label.hide()
-            if self.name.text() == "Cardiff Maps" and self.frame != self.cardiff:
+            if self.cardiff is not None and self.name.text() == "Cardiff Maps" and self.frame != self.cardiff:
                 self.name.setText("Map Export")
             self.refresh()
 
@@ -613,7 +619,7 @@ class MapMaker(QMainWindow):
         fields = {}
         for key, title in (("inland_depth", "Rivers and lakes"),
                            ("bay_depth", "Cardiff Bay"), ("tidal_depth", "Tidal water")):
-            if key == "bay_depth" and self.sources is not None:
+            if key == "bay_depth" and (self.sources is not None or self.cardiff is None):
                 continue
             field = QDoubleSpinBox()
             field.setRange(0, 100)
