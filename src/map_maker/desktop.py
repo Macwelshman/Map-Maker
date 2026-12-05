@@ -11,7 +11,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
     QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QProgressBar,
-    QPushButton, QScrollArea, QVBoxLayout, QWidget,
+    QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget,
 )
 
 from map_maker.desktop_export import ExportCancelled, export_destination_version, export_selected
@@ -171,7 +171,9 @@ class MapMaker(QMainWindow):
                               ("Save Project", self.save_frame)):
             button = QPushButton(label)
             button.clicked.connect(action)
+            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             buttons.addWidget(button)
+        buttons.setSpacing(6)
         sidebar.addLayout(buttons)
         self.advanced_toggle = QPushButton("Advanced Options")
         self.advanced_toggle.setCheckable(True)
