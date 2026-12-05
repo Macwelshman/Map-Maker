@@ -5,7 +5,7 @@ import pytest
 from map_maker import desktop_export
 from map_maker.frame import MapFrame
 from map_maker.presets import ExportRequest
-from map_maker.project import (load_project, load_project_advanced, load_project_export,
+from map_maker.project import (load_project, load_project_advanced, load_project_export, load_project_name,
                                save_project, source_status)
 
 
@@ -50,6 +50,20 @@ def test_project_without_advanced_settings_defaults_to_empty(tmp_path):
     project = tmp_path / "old.json"
     save_project(CARDIFF, project)
     assert load_project_advanced(project) == {}
+
+
+def test_project_name_round_trip_is_independent_of_export_name(tmp_path):
+    project = tmp_path / "Tenerife Project.json"
+    save_project(CARDIFF, project, export={"name": "Tenerife Maps", "destination": str(tmp_path)},
+                 name="Tenerife Project")
+    assert load_project_name(project) == "Tenerife Project"
+    assert load_project_export(project) == {"name": "Tenerife Maps", "destination": str(tmp_path)}
+
+
+def test_project_name_defaults_to_empty_for_older_files(tmp_path):
+    project = tmp_path / "legacy.json"
+    save_project(CARDIFF, project, export={"name": "Lisbon Maps", "destination": str(tmp_path)})
+    assert load_project_name(project) == ""
 
 
 @pytest.mark.parametrize("interrupt", ["cancel", "failure"])

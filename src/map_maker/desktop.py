@@ -22,7 +22,7 @@ from map_maker.frame import MapFrame
 from map_maker.hydrology import BedSettings
 from map_maker.location import frame_at, frame_lonlat
 from map_maker.presets import ExportRequest
-from map_maker.project import (load_project, load_project_advanced, load_project_export,
+from map_maker.project import (load_project, load_project_advanced, load_project_export, load_project_name,
                               load_project_sources, save_project, source_status)
 from map_maker.regional import frame_identity
 from map_maker.sources import MapSources
@@ -142,30 +142,15 @@ class MapMaker(QMainWindow):
         outer = QVBoxLayout(panel)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(10)
-        scroll_panel = QWidget()
-        sidebar = QVBoxLayout(scroll_panel)
-        sidebar.setContentsMargins(0, 0, 0, 0)
-        sidebar.setSpacing(10)
         self.heading = QLabel("Export maps")
         heading_font = self.heading.font()
         heading_font.setPointSize(22)
         heading_font.setBold(True)
         self.heading.setFont(heading_font)
-        sidebar.addWidget(self.heading)
+        outer.addWidget(self.heading)
         self.location_label = QLabel("Search or click the map to select a location.")
         self.location_label.setWordWrap(True)
-        sidebar.addWidget(self.location_label)
-        self.package_contents = QLabel()
-        self.package_contents.setWordWrap(True)
-        sidebar.addWidget(self.package_contents)
-        coordinates = QWidget()
-        form = QFormLayout(coordinates)
-        self.easting = self.coordinate_control()
-        self.northing = self.coordinate_control()
-        form.addRow("Easting (m)", self.easting)
-        form.addRow("Northing (m)", self.northing)
-        self.frame_label = QLabel()
-        form.addRow(self.frame_label)
+        outer.addWidget(self.location_label)
         buttons = QHBoxLayout()
         for label, action in (("New Project", self.new_project), ("Open Project", self.open_project),
                               ("Save Project", self.save_frame)):
@@ -174,13 +159,25 @@ class MapMaker(QMainWindow):
             button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             buttons.addWidget(button)
         buttons.setSpacing(6)
-        sidebar.addLayout(buttons)
+        outer.addLayout(buttons)
         self.advanced_toggle = QPushButton("Advanced Options")
         self.advanced_toggle.setCheckable(True)
-        sidebar.addWidget(self.advanced_toggle)
+        outer.addWidget(self.advanced_toggle)
+        scroll_panel = QWidget()
+        sidebar = QVBoxLayout(scroll_panel)
+        sidebar.setContentsMargins(0, 0, 0, 0)
+        sidebar.setSpacing(10)
         self.advanced_panel = QWidget()
         advanced = QVBoxLayout(self.advanced_panel)
         advanced.setContentsMargins(0, 0, 0, 0)
+        coordinates = QWidget()
+        form = QFormLayout(coordinates)
+        self.easting = self.coordinate_control()
+        self.northing = self.coordinate_control()
+        form.addRow("Easting (m)", self.easting)
+        form.addRow("Northing (m)", self.northing)
+        self.frame_label = QLabel()
+        form.addRow(self.frame_label)
         advanced.addWidget(coordinates)
         self.advanced_panel.hide()
         self.advanced_toggle.toggled.connect(self.advanced_panel.setVisible)
@@ -429,7 +426,6 @@ class MapMaker(QMainWindow):
         self.progress.setVisible(busy)
         self.cancel_button.setVisible(busy)
         self.reveal_button.setVisible(self.last_export is not None and not busy)
-        self.package_contents.setText(" · ".join(LAYER_TITLES[key] for key in self.requested_layers()))
         ready = bool(name) and name not in (".", "..") and "/" not in name and ":" not in name
         self.export_button.setEnabled(actionable and ready)
         if actionable and ready:
@@ -499,8 +495,9 @@ class MapMaker(QMainWindow):
         text, accepted = QInputDialog.getText(self, title, "Project name:", text=name)
         if accepted and (cleaned := text.strip()):
             self.heading.setText(cleaned)
-            self.name.setText(cleaned)
             self.suggested_name = cleaned
+            self.name.setText(cleaned)
+            self.refresh()
         self.update_export_button()
 
     def project_name(self):
@@ -546,9 +543,10 @@ class MapMaker(QMainWindow):
                 export = load_project_export(path)
                 self.apply_advanced_settings(load_project_advanced(path))
                 self.project_path = path
-                self.suggested_name = export["name"] or path.stem
+                title = load_project_name(path) or path.stem
+                self.heading.setText(title)
+                self.suggested_name = export["name"] or title
                 self.name.setText(self.suggested_name)
-                self.heading.setText(self.suggested_name)
                 if export["destination"]:
                     self.destination = Path(export["destination"])
                 self.set_frame(frame)
@@ -562,12 +560,13 @@ class MapMaker(QMainWindow):
             filename, _ = QFileDialog.getSaveFileName(self, "Save Map Maker Project", "Map Project.json", "JSON (*.json)")
         if filename:
             try:
-                export = {"name": self.name.text().strip(), "destination": str(self.destination)}
+                name = self.project_name() or self.name.text().strip() or Path(filename).stem
+                export = {"name": self.name.text().strip() or name, "destination": str(self.destination)}
                 advanced = self.advanced_settings()
                 path = Path(filename)
-                save_project(self.frame, path, self.sources, export=export, advanced=advanced)
+                save_project(self.frame, path, self.sources, export=export, advanced=advanced, name=name)
                 self.project_path = path
-                self.heading.setText(self.name.text().strip() or path.stem)
+                self.heading.setText(name)
             except (OSError, ValueError) as error:
                 QMessageBox.warning(self, "Could not save project", str(error))
 
