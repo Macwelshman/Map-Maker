@@ -7,7 +7,7 @@ from pathlib import Path
 from threading import Event
 
 from PySide6.QtCore import QEventLoop, QSettings, QStandardPaths, QThread, Qt, QUrl, Signal
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
     QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QProgressBar,
@@ -294,11 +294,11 @@ class MapMaker(QMainWindow):
         self.location_picker.map.outlines = []
         file_menu = self.menuBar().addMenu("&File")
         new_action = file_menu.addAction("New Project", self.new_project)
-        new_action.setShortcut("Cmd+N")
+        new_action.setShortcut(QKeySequence.StandardKey.New)
         open_action = file_menu.addAction("Open Project…", self.open_project)
-        open_action.setShortcut("Cmd+O")
+        open_action.setShortcut(QKeySequence.StandardKey.Open)
         save_action = file_menu.addAction("Save Project", self.save_frame)
-        save_action.setShortcut("Cmd+S")
+        save_action.setShortcut(QKeySequence.StandardKey.Save)
 
     def coordinate_control(self):
         control = QDoubleSpinBox()

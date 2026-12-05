@@ -188,3 +188,26 @@ def test_confirmed_replacement_publishes_only_complete_package(tmp_path, monkeyp
                                            replacement=approval)
         assert original.read_text() == "old export"
         assert not (destination / "Heightmap.png").exists()
+
+
+def test_file_menu_has_standard_shortcuts():
+    """The File menu actions carry the standard New/Open/Save shortcuts."""
+    from PySide6.QtWidgets import QApplication
+
+    from map_maker.desktop import MapMaker
+
+    app = QApplication.instance() or QApplication([])
+    window = MapMaker()
+    try:
+        file_menu = window.menuBar().actions()[0].menu()
+        shortcuts = {action.text(): action.shortcut() for action in file_menu.actions()}
+    finally:
+        window.close()
+        window.deleteLater()
+    from PySide6.QtGui import QKeySequence
+
+    assert shortcuts["New Project"] == QKeySequence(QKeySequence.StandardKey.New)
+    assert shortcuts["Open Project…"] == QKeySequence(QKeySequence.StandardKey.Open)
+    assert shortcuts["Save Project"] == QKeySequence(QKeySequence.StandardKey.Save)
+    for shortcut in shortcuts.values():
+        assert not shortcut.isEmpty(), "shortcut must be set, not silently dropped"
