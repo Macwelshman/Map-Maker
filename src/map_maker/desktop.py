@@ -165,8 +165,7 @@ class MapMaker(QMainWindow):
         self.frame_label = QLabel()
         form.addRow(self.frame_label)
         buttons = QHBoxLayout()
-        for label, action in (("Cardiff Sample", self.open_cardiff),
-                              ("Open…", self.open_project), ("Save…", self.save_frame)):
+        for label, action in (("Open…", self.open_project), ("Save…", self.save_frame)):
             button = QPushButton(label)
             button.clicked.connect(action)
             buttons.addWidget(button)
