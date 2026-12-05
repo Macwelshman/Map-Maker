@@ -22,7 +22,8 @@ from map_maker.frame import MapFrame
 from map_maker.hydrology import BedSettings
 from map_maker.location import frame_at, frame_lonlat
 from map_maker.presets import ExportRequest
-from map_maker.project import load_project, load_project_sources, save_project, source_status
+from map_maker.project import (load_project, load_project_export, load_project_sources,
+                              save_project, source_status)
 from map_maker.regional import frame_identity
 from map_maker.sources import MapSources
 from map_maker.terrain_quality import terrain_quality
@@ -458,8 +459,11 @@ class MapMaker(QMainWindow):
                 self.quality_label.hide()
                 if self.sources is None:
                     self.sources = MapSources()
-                self.suggested_name = path.stem
-                self.name.setText(path.stem)
+                export = load_project_export(path)
+                self.suggested_name = export["name"] or path.stem
+                self.name.setText(self.suggested_name)
+                if export["destination"]:
+                    self.destination = Path(export["destination"])
                 self.set_frame(frame)
             except (ValueError, OSError, TypeError, KeyError) as error:
                 QMessageBox.warning(self, "Could not open project", str(error))
@@ -468,7 +472,8 @@ class MapMaker(QMainWindow):
         filename, _ = QFileDialog.getSaveFileName(self, "Save Map Maker Project", "Map Project.json", "JSON (*.json)")
         if filename:
             try:
-                save_project(self.frame, Path(filename), self.sources)
+                export = {"name": self.name.text().strip(), "destination": str(self.destination)}
+                save_project(self.frame, Path(filename), self.sources, export=export)
             except OSError as error:
                 QMessageBox.warning(self, "Could not save project", str(error))
 

@@ -19,11 +19,21 @@ def load_project_sources(path: Path) -> MapSources | None:
     return MapSources.from_dict(data["sources"], path.parent) if "sources" in data else None
 
 
-def save_project(frame: MapFrame, path: Path, sources: MapSources | None = None) -> None:
+def save_project(frame: MapFrame, path: Path, sources: MapSources | None = None,
+                 export: dict | None = None) -> None:
     data = frame.to_project()
     if sources is not None:
         data["sources"] = sources.serialise()
+    if export:
+        data["export"] = export
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def load_project_export(path: Path) -> dict:
+    """The optional export settings (package name and destination) saved with a project."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    export = data.get("export") or {}
+    return {"name": export.get("name", ""), "destination": export.get("destination", "")}
 
 
 def source_status(cache: Path, frame: MapFrame, cardiff_frame: MapFrame) -> dict:

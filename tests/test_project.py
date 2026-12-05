@@ -5,7 +5,8 @@ import pytest
 from map_maker import desktop_export
 from map_maker.frame import MapFrame
 from map_maker.presets import ExportRequest
-from map_maker.project import load_project, save_project, source_status
+from map_maker.project import (load_project, load_project_export, save_project,
+                               source_status)
 
 
 CARDIFF = MapFrame("EPSG:27700", 315550, 177700)
@@ -17,6 +18,20 @@ def test_project_round_trip_and_empty_cache(tmp_path):
     save_project(selected, project)
     assert load_project(project) == selected
     assert not any(source_status(tmp_path, selected, CARDIFF).values())
+
+
+def test_project_export_settings_round_trip(tmp_path):
+    project = tmp_path / "with-export.json"
+    save_project(CARDIFF, project, export={"name": "Lisbon Maps",
+                                           "destination": str(tmp_path / "out")})
+    export = load_project_export(project)
+    assert export == {"name": "Lisbon Maps", "destination": str(tmp_path / "out")}
+
+
+def test_project_without_export_settings_defaults_to_empty(tmp_path):
+    project = tmp_path / "plain.json"
+    save_project(CARDIFF, project)
+    assert load_project_export(project) == {"name": "", "destination": ""}
 
 
 @pytest.mark.parametrize("interrupt", ["cancel", "failure"])
