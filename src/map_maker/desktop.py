@@ -142,7 +142,7 @@ class MapMaker(QMainWindow):
         outer = QVBoxLayout(panel)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(10)
-        self.heading = QLabel("Export maps")
+        self.heading = QLabel("Map Maker")
         heading_font = self.heading.font()
         heading_font.setPointSize(22)
         heading_font.setBold(True)
@@ -481,7 +481,7 @@ class MapMaker(QMainWindow):
         self.deepen_water.setChecked(False)
         self.suggested_name = "Map Export"
         self.name.setText(self.suggested_name)
-        self.heading.setText("Export maps")
+        self.heading.setText("Map Maker")
         self.location_label.setText("Search or click the map to select a location.")
         self.status.setText("")
         self.set_frame(frame_at(0, 20))
@@ -503,7 +503,7 @@ class MapMaker(QMainWindow):
     def project_name(self):
         """The project name from the heading, or an empty string for a fresh project."""
         text = self.heading.text().strip()
-        return "" if text in ("", "Export maps") else text
+        return "" if text in ("", "Map Maker") else text
 
     def advanced_settings(self):
         return {"preset": self.preset.currentIndex(), "pixels": self.pixels.currentText(),

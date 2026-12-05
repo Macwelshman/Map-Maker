@@ -211,3 +211,19 @@ def test_file_menu_has_standard_shortcuts():
     assert shortcuts["Save Project"] == QKeySequence(QKeySequence.StandardKey.Save)
     for shortcut in shortcuts.values():
         assert not shortcut.isEmpty(), "shortcut must be set, not silently dropped"
+
+
+def test_fresh_project_heading_is_app_name():
+    """A fresh, unnamed session shows 'Map Maker' and has no project name."""
+    from PySide6.QtWidgets import QApplication
+
+    from map_maker.desktop import MapMaker
+
+    QApplication.instance() or QApplication([])
+    window = MapMaker()
+    try:
+        assert window.heading.text() == "Map Maker"
+        assert window.project_name() == ""
+    finally:
+        window.close()
+        window.deleteLater()
