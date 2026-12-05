@@ -5,8 +5,8 @@ import pytest
 from map_maker import desktop_export
 from map_maker.frame import MapFrame
 from map_maker.presets import ExportRequest
-from map_maker.project import (load_project, load_project_export, save_project,
-                               source_status)
+from map_maker.project import (load_project, load_project_advanced, load_project_export,
+                               save_project, source_status)
 
 
 CARDIFF = MapFrame("EPSG:27700", 315550, 177700)
@@ -32,6 +32,24 @@ def test_project_without_export_settings_defaults_to_empty(tmp_path):
     project = tmp_path / "plain.json"
     save_project(CARDIFF, project)
     assert load_project_export(project) == {"name": "", "destination": ""}
+
+
+def test_project_advanced_settings_round_trip(tmp_path):
+    advanced = {"preset": 1, "pixels": "2048", "format": "16-bit GeoTIFF",
+                "guides": {"roads": False, "water": True},
+                "game_height_scale": True, "deepen_water": True,
+                "bed_depths": {"inland": 2, "bay": 4, "tidal": 6}}
+    project = tmp_path / "advanced.json"
+    save_project(CARDIFF, project, export={"name": "Coastal", "destination": str(tmp_path)},
+                 advanced=advanced)
+    assert load_project_advanced(project) == advanced
+    assert load_project_export(project) == {"name": "Coastal", "destination": str(tmp_path)}
+
+
+def test_project_without_advanced_settings_defaults_to_empty(tmp_path):
+    project = tmp_path / "old.json"
+    save_project(CARDIFF, project)
+    assert load_project_advanced(project) == {}
 
 
 @pytest.mark.parametrize("interrupt", ["cancel", "failure"])

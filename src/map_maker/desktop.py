@@ -10,8 +10,8 @@ from PySide6.QtCore import QEventLoop, QSettings, QStandardPaths, QThread, Qt, Q
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
-    QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QProgressBar, QPushButton,
-    QScrollArea, QVBoxLayout, QWidget,
+    QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QProgressBar,
+    QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
 from map_maker.desktop_export import ExportCancelled, export_destination_version, export_selected
@@ -22,8 +22,8 @@ from map_maker.frame import MapFrame
 from map_maker.hydrology import BedSettings
 from map_maker.location import frame_at, frame_lonlat
 from map_maker.presets import ExportRequest
-from map_maker.project import (load_project, load_project_export, load_project_sources,
-                              save_project, source_status)
+from map_maker.project import (load_project, load_project_advanced, load_project_export,
+                              load_project_sources, save_project, source_status)
 from map_maker.regional import frame_identity
 from map_maker.sources import MapSources
 from map_maker.terrain_quality import terrain_quality
@@ -121,6 +121,7 @@ class MapMaker(QMainWindow):
                                    QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)).resolve()
         self.bed_settings = BedSettings()
         self.last_export = None
+        self.project_path = None
 
         content = QWidget()
         layout = QHBoxLayout(content)
@@ -145,12 +146,12 @@ class MapMaker(QMainWindow):
         sidebar = QVBoxLayout(scroll_panel)
         sidebar.setContentsMargins(0, 0, 0, 0)
         sidebar.setSpacing(10)
-        heading = QLabel("Export maps")
-        heading_font = heading.font()
+        self.heading = QLabel("Export maps")
+        heading_font = self.heading.font()
         heading_font.setPointSize(22)
         heading_font.setBold(True)
-        heading.setFont(heading_font)
-        sidebar.addWidget(heading)
+        self.heading.setFont(heading_font)
+        sidebar.addWidget(self.heading)
         self.location_label = QLabel("Search or click the map to select a location.")
         self.location_label.setWordWrap(True)
         sidebar.addWidget(self.location_label)
@@ -166,7 +167,8 @@ class MapMaker(QMainWindow):
         self.frame_label = QLabel()
         form.addRow(self.frame_label)
         buttons = QHBoxLayout()
-        for label, action in (("Open…", self.open_project), ("Save…", self.save_frame)):
+        for label, action in (("New Project", self.new_project), ("Open Project", self.open_project),
+                              ("Save Project", self.save_frame)):
             button = QPushButton(label)
             button.clicked.connect(action)
             buttons.addWidget(button)
@@ -291,6 +293,13 @@ class MapMaker(QMainWindow):
         self.set_frame(self.frame, selected=False)
         self.location_picker.map.zoom = 2
         self.location_picker.map.outlines = []
+        file_menu = self.menuBar().addMenu("&File")
+        new_action = file_menu.addAction("New Project", self.new_project)
+        new_action.setShortcut("Cmd+N")
+        open_action = file_menu.addAction("Open Project…", self.open_project)
+        open_action.setShortcut("Cmd+O")
+        save_action = file_menu.addAction("Save Project", self.save_frame)
+        save_action.setShortcut("Cmd+S")
 
     def coordinate_control(self):
         control = QDoubleSpinBox()
@@ -311,7 +320,11 @@ class MapMaker(QMainWindow):
         try:
             frame = frame_at(lon, lat)
             place = self.location_picker.place_name
-            if self.name.text() == self.suggested_name:
+            project = self.project_name()
+            if project:
+                self.suggested_name = project
+                self.name.setText(project)
+            elif self.name.text() == self.suggested_name:
                 self.suggested_name = f"{place} Maps".replace("/", "-").replace(":", "-") if place else "Map Export"
                 self.name.setText(self.suggested_name)
             self.set_frame(frame, focus=False)
@@ -449,6 +462,75 @@ class MapMaker(QMainWindow):
         self.set_frame(self.cardiff)
         self.location_label.setText("Cardiff Sample")
 
+    def new_project(self):
+        """Reset to a fresh, unnamed project and prompt for its name."""
+        if self.worker is not None or self.download_worker is not None:
+            return
+        self.project_path = None
+        self.cardiff = None
+        self.sources = MapSources()
+        self.quality_label.hide()
+        self.checked_frame = None
+        self.skipped_guides = ()
+        self.last_export = None
+        self.bed_settings = BedSettings()
+        self.preset.setCurrentIndex(0)
+        self.pixels.setCurrentText("4096")
+        self.format.setCurrentIndex(0)
+        for box in self.guide_options.values():
+            box.setChecked(True)
+        self.use_game_height_scale.setChecked(False)
+        self.deepen_water.setChecked(False)
+        self.suggested_name = "Map Export"
+        self.name.setText(self.suggested_name)
+        self.heading.setText("Export maps")
+        self.location_label.setText("Search or click the map to select a location.")
+        self.status.setText("")
+        self.set_frame(frame_at(0, 20))
+        self.location_picker.map.zoom = 2
+        self.location_picker.map.outlines = []
+        self.refresh()
+        self.choose_project_name("Map Export", "New Project")
+
+    def choose_project_name(self, name, title):
+        """Ask for the project name and show it as the sidebar heading and package name."""
+        text, accepted = QInputDialog.getText(self, title, "Project name:", text=name)
+        if accepted and (cleaned := text.strip()):
+            self.heading.setText(cleaned)
+            self.name.setText(cleaned)
+            self.suggested_name = cleaned
+        self.update_export_button()
+
+    def project_name(self):
+        """The project name from the heading, or an empty string for a fresh project."""
+        text = self.heading.text().strip()
+        return "" if text in ("", "Export maps") else text
+
+    def advanced_settings(self):
+        return {"preset": self.preset.currentIndex(), "pixels": self.pixels.currentText(),
+                "format": self.format.currentText(),
+                "guides": {key: box.isChecked() for key, box in self.guide_options.items()},
+                "game_height_scale": self.use_game_height_scale.isEnabled() and self.use_game_height_scale.isChecked(),
+                "deepen_water": self.deepen_water.isEnabled() and self.deepen_water.isChecked(),
+                "bed_depths": {"inland": self.bed_settings.inland_depth,
+                               "bay": self.bed_settings.bay_depth,
+                               "tidal": self.bed_settings.tidal_depth}}
+
+    def apply_advanced_settings(self, data):
+        self.preset.setCurrentIndex(int(data.get("preset", 0)))
+        self.pixels.setCurrentText(str(data.get("pixels", "4096")))
+        self.format.setCurrentIndex(1 if data.get("format") == "16-bit GeoTIFF" else 0)
+        for key, box in self.guide_options.items():
+            box.setChecked(bool(data.get("guides", {}).get(key, True)))
+        self.use_game_height_scale.setChecked(bool(data.get("game_height_scale", False)))
+        self.deepen_water.setChecked(bool(data.get("deepen_water", False)))
+        depths = data.get("bed_depths") or {}
+        try:
+            self.bed_settings = BedSettings(float(depths.get("inland", 3)), float(depths.get("bay", 5)),
+                                            float(depths.get("tidal", 8)))
+        except ValueError:
+            self.bed_settings = BedSettings()
+
     def open_project(self):
         filename, _ = QFileDialog.getOpenFileName(self, "Open Map Maker Project", "", "Map Maker Project (*.json)")
         if filename:
@@ -460,8 +542,11 @@ class MapMaker(QMainWindow):
                 if self.sources is None:
                     self.sources = MapSources()
                 export = load_project_export(path)
+                self.apply_advanced_settings(load_project_advanced(path))
+                self.project_path = path
                 self.suggested_name = export["name"] or path.stem
                 self.name.setText(self.suggested_name)
+                self.heading.setText(self.suggested_name)
                 if export["destination"]:
                     self.destination = Path(export["destination"])
                 self.set_frame(frame)
@@ -469,12 +554,19 @@ class MapMaker(QMainWindow):
                 QMessageBox.warning(self, "Could not open project", str(error))
 
     def save_frame(self):
-        filename, _ = QFileDialog.getSaveFileName(self, "Save Map Maker Project", "Map Project.json", "JSON (*.json)")
+        if self.project_path is not None:
+            filename = str(self.project_path)
+        else:
+            filename, _ = QFileDialog.getSaveFileName(self, "Save Map Maker Project", "Map Project.json", "JSON (*.json)")
         if filename:
             try:
                 export = {"name": self.name.text().strip(), "destination": str(self.destination)}
-                save_project(self.frame, Path(filename), self.sources, export=export)
-            except OSError as error:
+                advanced = self.advanced_settings()
+                path = Path(filename)
+                save_project(self.frame, path, self.sources, export=export, advanced=advanced)
+                self.project_path = path
+                self.heading.setText(self.name.text().strip() or path.stem)
+            except (OSError, ValueError) as error:
                 QMessageBox.warning(self, "Could not save project", str(error))
 
     def start_download(self, *, export_after=False, replacement=None):

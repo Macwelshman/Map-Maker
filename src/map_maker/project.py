@@ -20,12 +20,14 @@ def load_project_sources(path: Path) -> MapSources | None:
 
 
 def save_project(frame: MapFrame, path: Path, sources: MapSources | None = None,
-                 export: dict | None = None) -> None:
+                 export: dict | None = None, advanced: dict | None = None) -> None:
     data = frame.to_project()
     if sources is not None:
         data["sources"] = sources.serialise()
     if export:
         data["export"] = export
+    if advanced:
+        data["advanced"] = advanced
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
@@ -34,6 +36,11 @@ def load_project_export(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     export = data.get("export") or {}
     return {"name": export.get("name", ""), "destination": export.get("destination", "")}
+
+
+def load_project_advanced(path: Path) -> dict:
+    """The optional export options saved with a project; older files return an empty dict."""
+    return json.loads(path.read_text(encoding="utf-8")).get("advanced") or {}
 
 
 def source_status(cache: Path, frame: MapFrame, cardiff_frame: MapFrame) -> dict:
