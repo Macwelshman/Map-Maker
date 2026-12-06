@@ -34,6 +34,33 @@ def test_tidal_policy_preserves_observations_and_rejects_land_gaps():
         fill_tidal_gaps(source, np.array([[1, 0, 1]]), -5.35)
 
 
+def test_implausible_tile_pixels_are_clamped_before_encoding(tmp_path):
+    """A handful of corrupt terrarium pixels must not stretch the encoding.
+
+    Rio de Janeiro's zoom-14 global tiles carried a few pixels near -17 km,
+    which compressed the real relief into under one percent of the range.
+    """
+    from rasterio.transform import from_origin
+
+    from map_maker.frame import GridSpec
+    from map_maker.terrain import PLAUSIBLE_MINIMUM_METRES, cs2_encoding, warp_terrain
+
+    path = tmp_path / "coastal.tif"
+    surface = np.full((8, 8), 12.0, dtype="float32")
+    surface[3, 5] = -17336.1  # garbage RGB triplet seen in tile 14/6225/9260
+    surface[6, 2] = -11000.0
+    with rasterio.open(path, "w", driver="GTiff", width=8, height=8, count=1, dtype="float32",
+                       crs="EPSG:3857", transform=from_origin(0, 0, 16, 16)) as source:
+        source.write(surface, 1)
+    grid = GridSpec("EPSG:3857", (0, -128, 128, 0), (8, 8), (0, 16, 0, 0, 0, -16))
+    values = warp_terrain([path], grid)
+    assert values.valid.all()
+    assert float(values.metres.min()) == PLAUSIBLE_MINIMUM_METRES
+    # The genuine coastal relief still drives a usable encoding range.
+    encoding = cs2_encoding(values.metres)
+    assert encoding.span_metres == 4096 and encoding.min_metres > -1024
+
+
 def test_upsampling_coarse_terrain_interpolates_instead_of_repeating_source_cells(tmp_path):
     import numpy as np
     import rasterio

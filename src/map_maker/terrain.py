@@ -14,6 +14,12 @@ from rasterio.warp import Resampling, calculate_default_transform, reproject
 from .frame import GridSpec
 
 
+# Some terrain tile mosaics contain isolated corrupt pixels far below any real
+# seafloor. The deepest ocean is about 10,911 m, so treat anything below this
+# as encoder noise and clamp it rather than letting it stretch the encoding.
+PLAUSIBLE_MINIMUM_METRES = -1000.0
+
+
 @dataclass(frozen=True)
 class ElevationGrid:
     metres: np.ndarray
@@ -77,6 +83,11 @@ def warp_terrain(sources, grid: GridSpec, *, use_overviews=False, resampling=Non
                 layer *= src.scales[0]
                 layer += src.offsets[0]
             np.copyto(metres, layer, where=~np.isfinite(metres))
+    # Terrarium tile mosaics occasionally carry a handful of garbage pixels
+    # below any real seafloor; clamping keeps them from stretching the shared
+    # height encoding until the genuine relief is a fraction of the range.
+    noise = metres < PLAUSIBLE_MINIMUM_METRES
+    np.copyto(metres, PLAUSIBLE_MINIMUM_METRES, where=noise)
     return ElevationGrid(metres, np.isfinite(metres))
 
 
