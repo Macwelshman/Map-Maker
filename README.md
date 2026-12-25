@@ -64,3 +64,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\package_windows_inst
 ```
 
 The Windows build produces a one-dir package at `dist\Map Maker\Map Maker.exe`. The packaging script needs [Inno Setup 6](https://jrsoftware.org/inno-setup/downloads) and wraps that package into a per-user installer at `dist\installer\Map Maker-<version>-Setup.exe`. The installer needs no administrator rights, offers a desktop shortcut, and adds Map Maker to Windows settings with a clean uninstaller. The build is unsigned; SmartScreen may appear when you run the installer or the app. Signing and reputation work are deferred.
+
+## Disclaimer
+
+This is an independent community tool and is not affiliated with or endorsed by Iceflake Studios or Paradox Interactive.
+
+Cities: Skylines II and related names and trademarks belong to their respective owners.

@@ -141,3 +141,9 @@ The playable heightmap and the world map centre use the same conditioned terrain
 ## Credits and licences
 
 Map data comes from public sources: [global elevation tiles](https://registry.opendata.aws/terrain-tiles/), [OpenFreeMap](https://openfreemap.org/) and [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Regional surveys keep their own licences; check the [bundled elevation catalogue](../src/map_maker/elevation_catalogue.json) and each provider's terms before redistribution.
+
+## Disclaimer
+
+This is an independent community tool and is not affiliated with or endorsed by Iceflake Studios or Paradox Interactive.
+
+Cities: Skylines II and related names and trademarks belong to their respective owners.
