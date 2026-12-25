@@ -38,6 +38,15 @@ def check_destination(destination, replacement):
         raise FileExistsError(f"{destination.name} exists or changed. Check the destination and try again.")
 
 
+def move_existing_package(destination: Path, previous: Path) -> None:
+    try:
+        destination.rename(previous)
+    except OSError as error:
+        raise OSError(
+            f"Could not replace {destination.name}. Close files in the existing export and try again."
+        ) from error
+
+
 def publish_package(package, destination, replacement):
     check_destination(destination, replacement)
     if sys.platform == "darwin":
@@ -63,7 +72,7 @@ def publish_package(package, destination, replacement):
     previous = backup / destination.name
     try:
         check_destination(destination, replacement)
-        destination.rename(previous)
+        move_existing_package(destination, previous)
         try:
             check_destination(destination, None)
             package.rename(destination)

@@ -1,3 +1,5 @@
+import sys
+from pathlib import Path
 from threading import Event
 
 import pytest
@@ -122,8 +124,13 @@ def test_desktop_cs2_requires_both_terrain_maps(tmp_path):
                                        tmp_path / "map", Event(), lambda _: None)
 
 
+REPLACEMENT_PLATFORMS = ["win32"] if sys.platform == "win32" else ["win32", sys.platform]
+
+
+@pytest.mark.parametrize("platform", REPLACEMENT_PLATFORMS)
 @pytest.mark.parametrize("interrupt", [None, "cancel", "failure", "changed"])
-def test_confirmed_replacement_publishes_only_complete_package(tmp_path, monkeypatch, interrupt):
+def test_confirmed_replacement_publishes_only_complete_package(tmp_path, monkeypatch, interrupt, platform):
+    monkeypatch.setattr(desktop_export.sys, "platform", platform)
     destination = tmp_path / "current"
     destination.mkdir()
     original = destination / "earlier.txt"
@@ -159,6 +166,32 @@ def test_confirmed_replacement_publishes_only_complete_package(tmp_path, monkeyp
                                            replacement=approval)
         assert original.read_text() == "old export"
         assert not (destination / "Heightmap.png").exists()
+
+
+def test_replacement_reports_locked_destination(tmp_path, monkeypatch):
+    destination = tmp_path / "current"
+    destination.mkdir()
+    (destination / "earlier.txt").write_text("old export")
+    package = tmp_path / "package"
+    package.mkdir()
+    (package / "Heightmap.png").write_text("new export")
+    approval = desktop_export.export_destination_version(destination)
+
+    original_rename = Path.rename
+
+    def locked_rename(path, target):
+        if path == destination:
+            raise PermissionError(13, "Access is denied", str(path))
+        return original_rename(path, target)
+
+    monkeypatch.setattr(desktop_export.sys, "platform", "win32")
+    monkeypatch.setattr(Path, "rename", locked_rename)
+
+    with pytest.raises(OSError, match="Close files"):
+        desktop_export.publish_package(package, destination, approval)
+
+    assert (destination / "earlier.txt").read_text() == "old export"
+    assert (package / "Heightmap.png").is_file()
 
 
 def test_file_menu_has_standard_shortcuts():
