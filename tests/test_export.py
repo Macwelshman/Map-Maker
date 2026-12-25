@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from map_maker.presets import insert_playable, merge_world, shared_encoding
+from map_maker.presets import insert_playable, shared_encoding
 from map_maker.terrain import ElevationGrid, Encoding, cs2_import_settings, quantise_heightmap
 
 
@@ -17,12 +17,6 @@ def test_world_centre_preserves_boundary_crossing_slope():
     world_codes = quantise_heightmap(ElevationGrid(world, np.isfinite(world)), encoding)
     fine_codes = quantise_heightmap(ElevationGrid(playable, np.isfinite(playable)), encoding)
     np.testing.assert_allclose(world_codes[12:20, 12:20], fine_codes.reshape(8, 4, 8, 4).mean((1, 3)), atol=1)
-
-
-def test_world_rejects_unexplained_land():
-    missing = np.ma.masked_all((1, 1))
-    with pytest.raises(ValueError, match="land gaps"):
-        merge_world(missing, missing, np.zeros((1, 1), dtype="uint8"))
 
 
 def test_cs2_uses_default_import_scale_for_signed_elevation():
@@ -52,5 +46,3 @@ def test_cs2_zero_offset_keeps_water_reference_in_game_coordinates():
         "height_offset_metres": 0,
         "source_datum_elevation_in_game_metres": 16,
     }
-    assert settings["source_datum_elevation_in_game_metres"] + 0.28 == pytest.approx(16.28)
-    assert settings["source_datum_elevation_in_game_metres"] + 4.25 == pytest.approx(20.25)

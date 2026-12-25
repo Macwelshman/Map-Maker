@@ -1,4 +1,4 @@
-"""User-supplied map inputs, independent of the bundled Cardiff sample."""
+"""User-supplied elevation and vector inputs for a project."""
 
 from dataclasses import dataclass
 from pathlib import Path

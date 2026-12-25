@@ -1,4 +1,4 @@
-"""Clipped British National Grid features for the Cardiff tracing guides."""
+"""Clipped vector features for tracing guides and water-bed masks."""
 
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -31,8 +31,6 @@ def load_layers(sources: dict, frame: MapFrame, kinds=("roads", "water")) -> Vec
         wanted.append(("water_lines", layers.water_lines))
     if "water" in kinds or "water_bed" in kinds:
         wanted.extend([("water_polygons", layers.water_polygons), ("tidal", layers.water_polygons)])
-    if "protection" in kinds:
-        wanted.append(("protection", layers.roads))
     if "barriers" in kinds:
         wanted.append(("barriers", layers.roads))
     for name, target in wanted:
@@ -45,8 +43,6 @@ def load_layers(sources: dict, frame: MapFrame, kinds=("roads", "water")) -> Vec
             records = source.iterShapeRecords(bbox=bbox)
             for record in records:
                 fields = record.record.as_dict()
-                if name == "protection" and fields.get("name") != "Cardiff Bay Barrage":
-                    continue
                 geometry = record.shape.__geo_interface__
                 if source_crs != grid.crs:
                     geometry = transform_geom(source_crs, grid.crs, geometry)
@@ -62,7 +58,5 @@ def load_layers(sources: dict, frame: MapFrame, kinds=("roads", "water")) -> Vec
                     if name in ("roads", "water_lines") and clipped.area > 0:
                         continue
                     category = "tidal" if name == "tidal" else fields.get("fclass") or name
-                    if name == "water_polygons" and fields.get("name") == "Cardiff Bay":
-                        category = "bay"
                     target.append((category, clipped))
     return layers

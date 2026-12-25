@@ -4,7 +4,7 @@ Map Maker exports terrain and tracing guides for Cities: Skylines II. The Apple 
 
 ## Export a location
 
-Open `dist/Map Maker.app`. Search for a place or click the world map to select a frame. Search selects the first match and lists alternatives below the search box. The app starts generic for any location; the established Cardiff frame is an optional sample under **Advanced Options → Cardiff Sample**.
+Open `dist/Map Maker.app`. Search for a place or click the world map to select a frame. Search selects the first match and lists alternatives below the search box. The app starts generic for any location.
 
 Choose an output folder and click **Export Maps**. The app downloads missing data and builds the package in the background. Use the progress display to follow the export, then click **Open Output** when it finishes. If a package folder with that name already exists, Map Maker asks before replacing the entire folder. The Cities: Skylines II preset always exports playable and world terrain together. Roads and water guides are optional. A Cities: Skylines II package includes **Water Setup.md** for applying sea level and placing sources in the editor.
 
@@ -24,17 +24,15 @@ Catalogue coverage includes worldwide relief from NOAA ETOPO and GEBCO, satellit
 
 The terrain exporter interpolates where its output is finer than the source and averages where it is coarser. Road and water guides use OpenFreeMap’s OpenStreetMap-derived vector tiles. Add protected barriers manually if using **Deepen mapped water**.
 
-**Cardiff Sample** loads the existing Cardiff configuration. If the sample cache is elsewhere, use **Choose source cache…** and select its `cache/cardiff` folder.
-
 ## Import into Cities: Skylines II
 
-Enable **Use game default height scale (4096)** in the CS2 preset when you want maps that import at 4096 without vertical exaggeration. Leave it off for the fitted scale. Use **Height Offset 0 m** and take the recommended scale and shifted datum from the export manifest. Use the [height scale and sea level guide](docs/cs2-heightmap-import.md) to match the editor settings to the export manifest and set the Cardiff estuary and Bay water levels.
+Enable **Use game default height scale (4096)** in the CS2 preset when you want maps that import at 4096 without vertical exaggeration. Leave it off for the fitted scale. Use **Height Offset 0 m** and take the recommended scale and shifted datum from the export manifest.
 
 ## Deepen mapped water for Cities: Skylines II
 
-Select **Deepen mapped water** in the CS2 preset when water polygons are available in the playable area. Use **Depths…** to set how much to subtract from the existing elevations in rivers and lakes, Cardiff Bay, and tidal water. The defaults subtract 3 m, 5 m and 8 m respectively, up to the mapped water boundary. Custom projects use the inland and tidal settings. Add **Protected shapes** to preserve dams, barriers or other features. A 14 m transition applies at the outer edge of the playable square. A 3 m cut takes a bed at 180 m to 177 m and a bed at −2 m to −5 m.
+Select **Deepen mapped water** in the CS2 preset when water polygons are available in the playable area. Use **Depths…** to set how much to subtract from the existing elevations in rivers and lakes, and tidal water. The defaults subtract 3 m and 8 m respectively, up to the mapped water boundary. Add **Protected shapes** to preserve dams, barriers or other features. A 14 m transition applies at the outer edge of the playable square. A 3 m cut takes a bed at 180 m to 177 m and a bed at −2 m to −5 m.
 
-The app lowers terrain within mapped water polygons and preserves land, polygon holes and any supplied protected shapes. The Cardiff sample also protects a 25 m buffer around the mapped Barrage road. The water PNG remains an independent tracing guide. The playable heightmap and the world map centre use the same conditioned terrain. The export manifest records the settings. The option starts switched off and its effect on water simulation awaits an editor test.
+The app lowers terrain within mapped water polygons and preserves land, polygon holes and any supplied protected shapes. The water PNG remains an independent tracing guide. The playable heightmap and the world map centre use the same conditioned terrain. The export manifest records the settings. The option starts switched off and its effect on water simulation awaits an editor test.
 
 ## Develop and build
 
@@ -47,9 +45,5 @@ python3.12 -m venv .venv
 sh tools/build_macos.sh
 .venv/bin/python -m pytest
 ```
-
-The Cardiff sample uses Welsh Government LiDAR, OS Terrain 50 and VectorMap District, and Natural Earth. Contains public sector information licensed under the Open Government Licence v3.0. Contains Ordnance Survey data © Crown copyright and database right 2026. Natural Earth data is public domain.
-
-Data preparation uses `tools/cache_cardiff.py`, `tools/cache_guides.py` and `tools/cache_world.py` in that order. See the [Cardiff acceptance record](docs/cardiff-acceptance.md) for the source definitions and game-test status.
 
 This is an ad hoc-signed local build. Clean-account distribution checks are pending.

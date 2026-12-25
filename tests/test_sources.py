@@ -8,7 +8,7 @@ from map_maker.project import load_project, load_project_sources, save_project
 from map_maker.sources import MapSources
 
 
-def test_imported_sources_follow_non_cardiff_project_and_report_coverage(tmp_path):
+def test_imported_sources_follow_attached_project_and_report_coverage(tmp_path):
     frame = frame_at(-105.24, 40.05)
     playable = frame.grid("playable", 32)
     raster = tmp_path / "local-dem.tif"
@@ -58,7 +58,7 @@ def test_custom_guide_exports_use_supplied_shapes_and_attribution(tmp_path):
     project = tmp_path / "project.json"
     save_project(frame, project, sources)
     destination = tmp_path / "guides"
-    export_guides(project, tmp_path, destination, ("roads", "water"), 128, custom=sources)
+    export_guides(project, destination, ("roads", "water"), 128, custom=sources)
     for name in ("Roads", "Water"):
         with Image.open(destination / f"{name}.png") as image:
             assert image.mode == "RGBA" and image.getchannel("A").getbbox() is not None

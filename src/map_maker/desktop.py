@@ -23,15 +23,13 @@ from map_maker.hydrology import BedSettings
 from map_maker.location import frame_at, frame_lonlat
 from map_maker.presets import ExportRequest
 from map_maker.project import (load_project, load_project_advanced, load_project_export, load_project_name,
-                              load_project_sources, save_project, source_status)
+                              load_project_sources, save_project)
 from map_maker.regional import frame_identity
 from map_maker.sources import MapSources
 from map_maker.terrain_quality import terrain_quality
 from map_maker.worldmap import LocationPicker
 
 
-ROOT = Path(__file__).resolve().parents[2]
-RESOURCES = Path(getattr(sys, "_MEIPASS", ROOT))
 LAYER_TITLES = {"terrain": "Playable terrain", "world": "World terrain",
                 "roads": "Roads guide", "water": "Water guide"}
 
@@ -103,9 +101,6 @@ class MapMaker(QMainWindow):
         self.setWindowTitle("Map Maker")
         self.resize(990, 670)
         self.settings = QSettings("Map Maker", "Map Maker")
-        self.cardiff = None
-        base = Path(sys.executable).resolve().parents[4] if getattr(sys, "frozen", False) else ROOT
-        self.cache = Path(self.settings.value("cache", str(base / "cache")))
         self.destination = Path(self.settings.value("destination", str(Path.home() / "Downloads")))
         self.frame = frame_at(0, 20)
         self.has_location = False
@@ -188,10 +183,6 @@ class MapMaker(QMainWindow):
         sources_button = QPushButton("Data Sources…")
         sources_button.clicked.connect(self.choose_sources)
         advanced.addWidget(sources_button)
-        self.cache_button = QPushButton("Choose source cache…")
-        cache_button = self.cache_button
-        cache_button.clicked.connect(self.choose_cache)
-        advanced.addWidget(cache_button)
         line = QFrame()
         line.setFrameShape(QFrame.Shape.HLine)
         advanced.addWidget(line)
@@ -363,21 +354,12 @@ class MapMaker(QMainWindow):
     def refresh(self):
         general = bool(self.preset.currentIndex())
         self.general.setVisible(general)
-        if self.sources is None:
-            self.cache_label.setText(f"Source cache · {self.cache.name}")
-            self.cache_label.setToolTip(str(self.cache))
-        else:
-            count = len(self.sources.elevation) + len(self.sources.vectors())
-            self.cache_label.setText(f"{count} source files attached" if count else "Add elevation or vector files for this frame.")
-            self.cache_label.setToolTip("")
-        self.cache_button.setVisible(self.sources is None)
+        count = len(self.sources.elevation) + len(self.sources.vectors())
+        self.cache_label.setText(f"{count} source files attached" if count else "Add elevation or vector files for this frame.")
+        self.cache_label.setToolTip("")
         self.destination_label.setText(self.destination.name or str(self.destination))
         self.destination_label.setToolTip(str(self.destination))
-        if self.sources is None:
-            ready = (source_status(self.cache, self.frame, self.cardiff) if self.cardiff is not None
-                     else MapSources().readiness(self.frame, include_bed=True))
-        else:
-            ready = self.sources.readiness(self.frame, include_bed=True)
+        ready = self.sources.readiness(self.frame, include_bed=True)
         self.ready_layers = {key for key in LAYER_TITLES if ready[key]}
         checked = self.checked_frame == self.frame
         if not general:
@@ -393,7 +375,7 @@ class MapMaker(QMainWindow):
             box.setText(title if ready[key] or not checked else f"{title} (unavailable)")
             box.setToolTip("Data available" if ready[key] else
                            "No data found for this frame" if checked else "Data will be checked during export")
-        self.bed_sources_ready = (ready["water"] and ready["roads"] if self.sources is None else ready["water_bed"])
+        self.bed_sources_ready = ready["water_bed"]
         self.use_game_height_scale.setVisible(not general)
         self.deepen_water.setVisible(not general)
         self.bed_options.setVisible(not general)
@@ -449,23 +431,11 @@ class MapMaker(QMainWindow):
         self.cancel_button.setEnabled(busy and not operation.cancelled.is_set())
         self.reveal_button.setEnabled(self.last_export is not None)
 
-    def open_cardiff(self):
-        self.cardiff = load_project(RESOURCES / "examples/cardiff/project.json")
-        base = Path(sys.executable).resolve().parents[4] if getattr(sys, "frozen", False) else ROOT
-        self.cache = Path(self.settings.value("cache", str(base / "cache/cardiff")))
-        self.quality_label.hide()
-        self.sources = None
-        self.suggested_name = "Cardiff Maps"
-        self.name.setText(self.suggested_name)
-        self.set_frame(self.cardiff)
-        self.location_label.setText("Cardiff Sample")
-
     def new_project(self):
         """Reset to a fresh, unnamed project and prompt for its name."""
         if self.worker is not None or self.download_worker is not None:
             return
         self.project_path = None
-        self.cardiff = None
         self.sources = MapSources()
         self.quality_label.hide()
         self.checked_frame = None
@@ -512,7 +482,6 @@ class MapMaker(QMainWindow):
                 "game_height_scale": self.use_game_height_scale.isEnabled() and self.use_game_height_scale.isChecked(),
                 "deepen_water": self.deepen_water.isEnabled() and self.deepen_water.isChecked(),
                 "bed_depths": {"inland": self.bed_settings.inland_depth,
-                               "bay": self.bed_settings.bay_depth,
                                "tidal": self.bed_settings.tidal_depth}}
 
     def apply_advanced_settings(self, data):
@@ -525,8 +494,7 @@ class MapMaker(QMainWindow):
         self.deepen_water.setChecked(bool(data.get("deepen_water", False)))
         depths = data.get("bed_depths") or {}
         try:
-            self.bed_settings = BedSettings(float(depths.get("inland", 3)), float(depths.get("bay", 5)),
-                                            float(depths.get("tidal", 8)))
+            self.bed_settings = BedSettings(float(depths.get("inland", 3)), float(depths.get("tidal", 8)))
         except ValueError:
             self.bed_settings = BedSettings()
 
@@ -694,8 +662,6 @@ class MapMaker(QMainWindow):
                           "regional_attribution": current.regional_attribution, "regional_frame": current.regional_frame}
             self.sources = MapSources(elevation, **vectors, attribution=attribution.text().strip(), **detail)
             self.quality_label.hide()
-            if self.cardiff is not None and self.name.text() == "Cardiff Maps" and self.frame != self.cardiff:
-                self.name.setText("Map Export")
             self.refresh()
 
     def select_source_files(self, dialog, key, title, label, paths):
@@ -714,13 +680,6 @@ class MapMaker(QMainWindow):
                       else f"{len(files)} files selected")
         label.setToolTip("\n".join(files))
 
-    def choose_cache(self):
-        path = QFileDialog.getExistingDirectory(self, "Choose Source Cache", str(self.cache.parent))
-        if path:
-            self.cache = Path(path)
-            self.settings.setValue("cache", path)
-            self.refresh()
-
     def choose_destination(self):
         path = QFileDialog.getExistingDirectory(self, "Choose Output Folder", str(self.destination))
         if path:
@@ -736,10 +695,7 @@ class MapMaker(QMainWindow):
         note.setWordWrap(True)
         form.addRow(note)
         fields = {}
-        for key, title in (("inland_depth", "Rivers and lakes"),
-                           ("bay_depth", "Cardiff Bay"), ("tidal_depth", "Tidal water")):
-            if key == "bay_depth" and (self.sources is not None or self.cardiff is None):
-                continue
+        for key, title in (("inland_depth", "Rivers and lakes"), ("tidal_depth", "Tidal water")):
             field = QDoubleSpinBox()
             field.setRange(0, 100)
             field.setSuffix(" m")
@@ -810,7 +766,7 @@ class MapMaker(QMainWindow):
         self.skipped_guides = tuple(LAYER_TITLES[key] for key, box in self.guide_options.items()
                                     if box.isChecked() and key not in self.ready_layers and not self.preset.currentIndex())
         general = bool(self.preset.currentIndex())
-        request = ExportRequest(self.cache, "general" if general else "cs2", self.selected_layers(),
+        request = ExportRequest("general" if general else "cs2", self.selected_layers(),
                                 int(self.pixels.currentText()) if general else 4096,
                                 "tif" if general and self.format.currentIndex() else "png",
                                 self.bed_settings if self.deepen_water.isEnabled() and self.deepen_water.isChecked() else None,
@@ -879,33 +835,32 @@ def main():
     app.setApplicationName("Map Maker")
     window = MapMaker()
     if "--smoke-test" in sys.argv:
-        if "--smoke-project" in sys.argv:
-            project_path = Path(sys.argv[sys.argv.index("--smoke-project") + 1])
-            window.sources = load_project_sources(project_path)
-            window.set_frame(load_project(project_path))
-            if "--smoke-download" in sys.argv:
-                loop = QEventLoop()
-                failures = []
-                window.check_maps.click()
-                worker = window.download_worker
-                assert worker is not None
-                worker.progress.connect(print)
-                worker.result.connect(lambda _, __, warnings: failures.extend(warnings))
-                worker.finished.connect(loop.quit)
+        if "--smoke-project" not in sys.argv:
+            print("--smoke-test requires --smoke-project", file=sys.stderr)
+            return 2
+        project_path = Path(sys.argv[sys.argv.index("--smoke-project") + 1])
+        window.sources = load_project_sources(project_path) or MapSources()
+        window.set_frame(load_project(project_path))
+        if "--smoke-download" in sys.argv:
+            loop = QEventLoop()
+            failures = []
+            window.check_maps.click()
+            worker = window.download_worker
+            assert worker is not None
+            worker.progress.connect(print)
+            worker.result.connect(lambda _, __, warnings: failures.extend(warnings))
+            worker.finished.connect(loop.quit)
+            loop.exec()
+            assert not failures, failures
+            if window.worker is not None:
+                window.worker.finished.connect(loop.quit)
                 loop.exec()
-                assert not failures, failures
-                if window.worker is not None:
-                    window.worker.finished.connect(loop.quit)
-                    loop.exec()
-                    print(window.quality_label.text())
-            assert {"terrain", "world"} <= set(window.selected_layers())
-        else:
-            window.open_cardiff()
-            assert all(source_status(window.cache, window.cardiff, window.cardiff).values())
+                print(window.quality_label.text())
+        assert {"terrain", "world"} <= set(window.selected_layers())
         if "--smoke-output" in sys.argv:
             destination = Path(sys.argv[sys.argv.index("--smoke-output") + 1])
             water_bed = BedSettings() if "--smoke-deepen-water" in sys.argv else None
-            request = ExportRequest(window.cache, layers=window.selected_layers(), water_bed=water_bed,
+            request = ExportRequest(layers=window.selected_layers(), water_bed=water_bed,
                                     use_game_height_scale="--smoke-use-game-height-scale" in sys.argv,
                                     sources=window.sources)
             export_selected(window.frame, request, destination, Event(), print)

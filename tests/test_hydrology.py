@@ -11,13 +11,12 @@ def test_full_cut_at_banks_and_around_islands_and_barriers():
     zones = np.zeros(metres.shape, dtype="uint8")
     zones[5:16, 5:16] = 1
     zones[10, 10] = 0  # island
-    zones[8, 8] = 0  # protected barrage
-    zones[15, 9] = 2
+    zones[8, 8] = 0  # protected barrier
     zones[15, 10] = 3
     result = condition_bed(source, zones, BedSettings(), 3.5)
-    for cell in ((5, 5), (7, 8), (10, 9), (12, 12)):
+    for cell in ((5, 5), (7, 8), (10, 9), (12, 12), (15, 9)):
         assert result.metres[cell] == 1
-    assert result.metres[15, 9] == -1 and result.metres[15, 10] == -4
+    assert result.metres[15, 10] == -4
     np.testing.assert_array_equal(result.metres[zones == 0], metres[zones == 0])
     assert source.metres.min() == 4
     assert condition_bed(source, zones, None, 3.5) is source
@@ -51,11 +50,10 @@ def test_relative_lowering_preserves_local_channel_gradient_above_and_below_sea_
     np.testing.assert_array_equal(np.diff(result.metres[6, 5:8]), np.diff(metres[6, 5:8]))
 
 
-def test_automatic_bed_rejects_generic_cache_with_clear_message(tmp_path):
+def test_water_bed_requires_attached_sources():
     from map_maker.frame import MapFrame
     from map_maker.hydrology import water_bed_zones
 
     frame = MapFrame("EPSG:32631", 500000, 4200000)
-    (tmp_path / "vectors").mkdir()
     with pytest.raises(ValueError, match="water polygons"):
-        water_bed_zones(tmp_path, frame)
+        water_bed_zones(frame, None)

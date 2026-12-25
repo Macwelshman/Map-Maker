@@ -101,7 +101,7 @@ def export_selected(frame, request, destination: Path, cancelled: Event, progres
             check_cancelled()
             progress("Rendering tracing guides…")
             guide_folder = work / "guides"
-            guides = export_guides(project, request.cache, guide_folder, guides, 4096, custom=request.sources,
+            guides = export_guides(project, guide_folder, guides, 4096, custom=request.sources,
                                    skip_empty=True)
             if guides:
                 for item in guide_folder.iterdir():
@@ -115,12 +115,12 @@ def export_selected(frame, request, destination: Path, cancelled: Event, progres
             for item in (work / "terrain").iterdir():
                 item.rename(package / ("terrain-manifest.json" if item.name == "manifest.json" else item.name))
         if request.preset == "cs2":
-            write_water_setup(package, frame, terrain, "water" in guides)
+            write_water_setup(package, terrain, "water" in guides)
         check_cancelled()
         publish_package(package, destination, replacement)
 
 
-def write_water_setup(package, frame, terrain, has_water_guide):
+def write_water_setup(package, terrain, has_water_guide):
     text = "# Set up water in Cities: Skylines II\n\n"
     if has_water_guide:
         text += "Use the water PNG as a tracing guide in the editor. "
@@ -140,7 +140,4 @@ def write_water_setup(package, frame, terrain, has_water_guide):
         text += (f"\nThis export uses **Height Scale {settings['height_scale']:g}** and **Offset 0 m**. "
                  f"Add **{zero:+g} m** to a water elevation measured in the source datum "
                  "to obtain the corresponding absolute game elevation.\n")
-        if frame.crs == "EPSG:27700" and (frame.centre_easting, frame.centre_northing) == (315550, 177700):
-            text += (f"\nFor the Cardiff sample, start at **{zero + .28:.2f} m** outside the Barrage "
-                     f"and **{zero + 4.25:.2f} m** inside Cardiff Bay in absolute game coordinates.\n")
     (package / "Water Setup.md").write_text(text)

@@ -6,23 +6,25 @@ from map_maker import desktop_export
 from map_maker.frame import MapFrame
 from map_maker.presets import ExportRequest
 from map_maker.project import (load_project, load_project_advanced, load_project_export, load_project_name,
-                               save_project, source_status)
+                               save_project)
 
 
-CARDIFF = MapFrame("EPSG:27700", 315550, 177700)
+SELECTED = MapFrame("EPSG:32631", 461000, 4590000)
 
 
-def test_project_round_trip_and_empty_cache(tmp_path):
-    selected = MapFrame(CARDIFF.crs, 315200.25, 178050.5)
+def test_project_round_trip_and_empty_sources(tmp_path):
+    from map_maker.sources import MapSources
+
+    selected = MapFrame(SELECTED.crs, 461315.25, 4590380.5)
     project = tmp_path / "project.json"
     save_project(selected, project)
     assert load_project(project) == selected
-    assert not any(source_status(tmp_path, selected, CARDIFF).values())
+    assert not any(MapSources().readiness(selected).values())
 
 
 def test_project_export_settings_round_trip(tmp_path):
     project = tmp_path / "with-export.json"
-    save_project(CARDIFF, project, export={"name": "Lisbon Maps",
+    save_project(SELECTED, project, export={"name": "Lisbon Maps",
                                            "destination": str(tmp_path / "out")})
     export = load_project_export(project)
     assert export == {"name": "Lisbon Maps", "destination": str(tmp_path / "out")}
@@ -30,7 +32,7 @@ def test_project_export_settings_round_trip(tmp_path):
 
 def test_project_without_export_settings_defaults_to_empty(tmp_path):
     project = tmp_path / "plain.json"
-    save_project(CARDIFF, project)
+    save_project(SELECTED, project)
     assert load_project_export(project) == {"name": "", "destination": ""}
 
 
@@ -40,7 +42,7 @@ def test_project_advanced_settings_round_trip(tmp_path):
                 "game_height_scale": True, "deepen_water": True,
                 "bed_depths": {"inland": 2, "bay": 4, "tidal": 6}}
     project = tmp_path / "advanced.json"
-    save_project(CARDIFF, project, export={"name": "Coastal", "destination": str(tmp_path)},
+    save_project(SELECTED, project, export={"name": "Coastal", "destination": str(tmp_path)},
                  advanced=advanced)
     assert load_project_advanced(project) == advanced
     assert load_project_export(project) == {"name": "Coastal", "destination": str(tmp_path)}
@@ -48,13 +50,13 @@ def test_project_advanced_settings_round_trip(tmp_path):
 
 def test_project_without_advanced_settings_defaults_to_empty(tmp_path):
     project = tmp_path / "old.json"
-    save_project(CARDIFF, project)
+    save_project(SELECTED, project)
     assert load_project_advanced(project) == {}
 
 
 def test_project_name_round_trip_is_independent_of_export_name(tmp_path):
     project = tmp_path / "Tenerife Project.json"
-    save_project(CARDIFF, project, export={"name": "Tenerife Maps", "destination": str(tmp_path)},
+    save_project(SELECTED, project, export={"name": "Tenerife Maps", "destination": str(tmp_path)},
                  name="Tenerife Project")
     assert load_project_name(project) == "Tenerife Project"
     assert load_project_export(project) == {"name": "Tenerife Maps", "destination": str(tmp_path)}
@@ -62,7 +64,7 @@ def test_project_name_round_trip_is_independent_of_export_name(tmp_path):
 
 def test_project_name_defaults_to_empty_for_older_files(tmp_path):
     project = tmp_path / "legacy.json"
-    save_project(CARDIFF, project, export={"name": "Lisbon Maps", "destination": str(tmp_path)})
+    save_project(SELECTED, project, export={"name": "Lisbon Maps", "destination": str(tmp_path)})
     assert load_project_name(project) == ""
 
 
@@ -75,7 +77,7 @@ def test_interrupted_export_keeps_existing_package(tmp_path, monkeypatch, interr
 
     def write_partial(project, request, staging):
         staging.mkdir()
-        (staging / "Cardiff_Heightmap.png").touch()
+        (staging / "Heightmap.png").touch()
         if interrupt == "cancel":
             cancelled.set()
         else:
@@ -84,40 +86,10 @@ def test_interrupted_export_keeps_existing_package(tmp_path, monkeypatch, interr
     monkeypatch.setattr(desktop_export, "export_project", write_partial)
     expected = desktop_export.ExportCancelled if interrupt == "cancel" else OSError
     with pytest.raises(expected):
-        desktop_export.export_selected(CARDIFF, ExportRequest(tmp_path, preset="general", layers=("terrain",)),
+        desktop_export.export_selected(SELECTED, ExportRequest(preset="general", layers=("terrain",)),
                                        tmp_path / "new", cancelled, lambda _: None)
     assert sorted(p.name for p in tmp_path.iterdir()) == ["existing"]
     assert (previous / "keep.png").read_bytes() == b"earlier export"
-
-def test_cs2_water_setup_keeps_cardiff_advice_out_of_generic_exports(tmp_path, monkeypatch):
-    """The Cardiff sea-level advice must only appear for the sample frame.
-
-    The gate is an exact frame check (EPSG:27700 centre 315550/177700), which
-    is the sample frame itself, so a generic frame never receives the text.
-    """
-    import json
-
-    from map_maker.sources import MapSources
-
-    def terrain(project, request, output):
-        output.mkdir()
-        (output / "Heightmap.png").touch()
-        (output / "Worldmap.png").touch()
-        (output / "manifest.json").write_text(json.dumps({
-            "cs2_import": {"height_scale": 1024, "source_datum_elevation_in_game_metres": 16}
-        }))
-
-    monkeypatch.setattr(desktop_export, "export_project", terrain)
-    # A generic coastal city frame in UTM zone 30N, e.g. near Barcelona.
-    generic = MapFrame("EPSG:32631", 461000, 4590000)
-    output = tmp_path / "map"
-    desktop_export.export_selected(generic, ExportRequest(tmp_path, layers=("terrain", "world"),
-                                                          sources=MapSources()), output, Event(),
-                                   lambda _: None)
-    setup = (output / "Water Setup.md").read_text()
-    assert "Cardiff" not in setup
-    assert "Barrage" not in setup
-
 
 @pytest.mark.parametrize("layers", [("terrain", "world"), ("terrain", "world", "water")])
 def test_cs2_exports_terrain_without_mapped_water(tmp_path, monkeypatch, layers):
@@ -135,19 +107,18 @@ def test_cs2_exports_terrain_without_mapped_water(tmp_path, monkeypatch, layers)
         }))
 
     monkeypatch.setattr(desktop_export, "export_project", terrain)
-    request = ExportRequest(tmp_path, layers=layers, sources=MapSources())
+    request = ExportRequest(layers=layers, sources=MapSources())
     output = tmp_path / "map"
-    desktop_export.export_selected(CARDIFF, request, output, Event(), lambda _: None)
+    desktop_export.export_selected(SELECTED, request, output, Event(), lambda _: None)
     assert (output / "Heightmap.png").is_file() and (output / "Worldmap.png").is_file()
     assert not (output / "Water.png").exists()
     setup = (output / "Water Setup.md").read_text()
-    assert "16.28 m" in setup and "20.25 m" in setup
     assert "water PNG" not in setup
 
 
 def test_desktop_cs2_requires_both_terrain_maps(tmp_path):
     with pytest.raises(ValueError, match="both playable and world terrain"):
-        desktop_export.export_selected(CARDIFF, ExportRequest(tmp_path, layers=("terrain",)),
+        desktop_export.export_selected(SELECTED, ExportRequest(layers=("terrain",)),
                                        tmp_path / "map", Event(), lambda _: None)
 
 
@@ -172,19 +143,19 @@ def test_confirmed_replacement_publishes_only_complete_package(tmp_path, monkeyp
             (destination / "outside.txt").touch()
 
     monkeypatch.setattr(desktop_export, "export_project", write_terrain)
-    request = ExportRequest(tmp_path, preset="general", layers=("terrain",))
+    request = ExportRequest(preset="general", layers=("terrain",))
     with pytest.raises(FileExistsError):
-        desktop_export.export_selected(CARDIFF, request, destination, cancelled, lambda _: None)
+        desktop_export.export_selected(SELECTED, request, destination, cancelled, lambda _: None)
 
     if interrupt is None:
-        desktop_export.export_selected(CARDIFF, request, destination, cancelled, lambda _: None,
+        desktop_export.export_selected(SELECTED, request, destination, cancelled, lambda _: None,
                                        replacement=approval)
         assert not original.exists()
         assert (destination / "Heightmap.png").read_text() == "new export"
     else:
         expected = {"cancel": desktop_export.ExportCancelled, "failure": OSError, "changed": FileExistsError}
         with pytest.raises(expected[interrupt]):
-            desktop_export.export_selected(CARDIFF, request, destination, cancelled, lambda _: None,
+            desktop_export.export_selected(SELECTED, request, destination, cancelled, lambda _: None,
                                            replacement=approval)
         assert original.read_text() == "old export"
         assert not (destination / "Heightmap.png").exists()

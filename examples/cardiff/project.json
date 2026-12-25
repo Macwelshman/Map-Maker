@@ -1,8 +1,0 @@
-{
-  "version": 1,
-  "frame": {
-    "crs": "EPSG:27700",
-    "centre_easting": 315550,
-    "centre_northing": 177700
-  }
-}

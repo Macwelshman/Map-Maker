@@ -1,10 +1,7 @@
-"""Shared versioned project files and the source checks used by the desktop."""
+"""Shared versioned project files."""
 
 import json
 from pathlib import Path
-
-import rasterio
-from rasterio.transform import Affine
 
 from .frame import MapFrame
 from .sources import MapSources
@@ -49,30 +46,3 @@ def load_project_advanced(path: Path) -> dict:
 def load_project_name(path: Path) -> str:
     """The project's own name, or an empty string for older files without one."""
     return json.loads(path.read_text(encoding="utf-8")).get("name", "")
-
-
-def source_status(cache: Path, frame: MapFrame, cardiff_frame: MapFrame) -> dict:
-    playable, world = (frame.grid(kind) for kind in ("playable", "world"))
-
-    def matches(name, grid, exact=False):
-        try:
-            with rasterio.open(cache / name) as source:
-                if source.crs != grid.crs:
-                    return False
-                if exact:
-                    return source.shape == grid.shape and source.transform == Affine.from_gdal(*grid.transform)
-                west, south, east, north = grid.bounds
-                return source.bounds.left <= west and source.bounds.bottom <= south and source.bounds.right >= east and source.bounds.top >= north
-        except (rasterio.errors.RasterioIOError, OSError):
-            return False
-
-    terrain = matches("welsh-dtm-window.tif", playable) and matches("coast-zones.tif", playable, exact=True)
-    vectors = cache / "vectors"
-    return {
-        "terrain": terrain,
-        "world": terrain and all(matches(f"world/{name}.tif", world, exact=True)
-                                 for name in ("wales-14m", "terrain50-14m", "zones")),
-        "roads": frame == cardiff_frame and (vectors / "gis_osm_roads_free_1.shp").is_file(),
-        "water": frame == cardiff_frame and all((vectors / f"{name}.shp").is_file() for name in
-                  ("gis_osm_waterways_free_1", "gis_osm_water_a_free_1", "ST_TidalWater")),
-    }
