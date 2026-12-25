@@ -50,6 +50,26 @@ Steps and result:
 - Manifest exists: yes — `terrain-manifest.json` (plus `project.json` and `guides-manifest.json`)
 - Guides exist when requested: yes — the smoke export requested roads and water and produced `guides-manifest.json`, `Roads.png`, `Water.png` and `Water Setup.md`
 
+## Installer
+
+Command:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\package_windows_installer.ps1
+```
+
+Result:
+
+Inno Setup 6.7.4 compiled `tools\windows-installer.iss` into `dist\installer\Map Maker-0.1.0-Setup.exe` (60,634,109 bytes) in 43.6 s, exit code 0. The setup is a per-user install (`PrivilegesRequired=lowest`), so it needs no administrator rights and shows no UAC prompt.
+
+Install and verification in the same VM:
+
+1. Silent install: `Map Maker-0.1.0-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=C:\dev\MapMakerTest` exited 0 and produced `Map Maker.exe`, `_internal`, `unins000.exe` and `unins000.dat`. Pass.
+2. Installed-app smoke: `"C:\dev\MapMakerTest\Map Maker.exe" --smoke-test --smoke-project C:\dev\smoke.mapmaker --smoke-download --smoke-output C:\dev\installed_smoke_export` exited 0. Coverage reported playable 100% and surrounding world 100%; the export wrote all eight expected files (`Heightmap.png`, `Worldmap.png`, `Roads.png`, `Water.png`, `Water Setup.md`, `guides-manifest.json`, `terrain-manifest.json`, `project.json`). Pass.
+3. Silent uninstall: `unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART` exited 0 and removed the installation directory completely. Pass.
+
+The interactive wizard (folder choice, desktop-shortcut task, post-install run) and SmartScreen's reaction to a downloaded setup were not exercised; verification used silent flags and a headless SYSTEM session.
+
 ## Caveats
 
 - The build is unsigned; SmartScreen may appear.

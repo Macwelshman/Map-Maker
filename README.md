@@ -58,6 +58,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python -m pip install -e ".[desktop,package,test]"
 .\.venv\Scripts\python -m pytest -q
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build_windows.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\package_windows_installer.ps1
 ```
 
-The Windows build produces a one-dir package at `dist\Map Maker\Map Maker.exe`. The build is unsigned; SmartScreen may appear when you run it. Signing and reputation work are deferred.
+The Windows build produces a one-dir package at `dist\Map Maker\Map Maker.exe`. The packaging script needs [Inno Setup 6](https://jrsoftware.org/inno-setup/downloads) and wraps that package into a per-user installer at `dist\installer\Map Maker-<version>-Setup.exe`. The installer needs no administrator rights, offers a desktop shortcut, and adds Map Maker to Windows settings with a clean uninstaller. The build is unsigned; SmartScreen may appear when you run the installer or the app. Signing and reputation work are deferred.
