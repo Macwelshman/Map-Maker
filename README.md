@@ -1,6 +1,6 @@
-# Map Maker for macOS
+# Map Maker
 
-Map Maker exports terrain and tracing guides for Cities: Skylines II. The Apple silicon build opens a searchable world map. A map package can include the playable heightmap, the surrounding world, and separate roads and water guides.
+Map Maker exports terrain and tracing guides for Cities: Skylines II. The desktop app opens a searchable world map. A map package can include the playable heightmap, the surrounding world, and separate roads and water guides.
 
 ## Export a location
 
@@ -36,14 +36,28 @@ The app lowers terrain within mapped water polygons and preserves land, polygon 
 
 ## Develop and build
 
-Use Python 3.12 on Apple silicon.
+Use Python 3.12.
+
+### macOS
 
 ```sh
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -e '.[desktop,package,test]'
 .venv/bin/python -m map_maker.desktop
 sh tools/build_macos.sh
-.venv/bin/python -m pytest
+.venv/bin/python -m pytest tests --ignore=tests/test_project.py -q
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest tests/test_project.py -q
 ```
 
 This is an ad hoc-signed local build. Clean-account distribution checks are pending.
+
+### Windows
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python -m pip install -e ".[desktop,package,test]"
+.\.venv\Scripts\python -m pytest -q
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build_windows.ps1
+```
+
+The Windows build produces a one-dir package at `dist\Map Maker\Map Maker.exe`. The build is unsigned; SmartScreen may appear when you run it. Signing and reputation work are deferred.
