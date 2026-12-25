@@ -2,6 +2,8 @@
 
 Map Maker exports terrain and tracing guides for Cities: Skylines II. The desktop app opens a searchable world map. A map package can include the playable heightmap, the surrounding world, and separate roads and water guides.
 
+New to Map Maker? The [user guide](docs/user-guide.md) walks through installing, choosing a location, checking availability, exporting, and importing into Cities: Skylines II.
+
 ## Export a location
 
 Open `dist/Map Maker.app`. Search for a place or click the world map to select a frame. Search selects the first match and lists alternatives below the search box. The app starts generic for any location.
