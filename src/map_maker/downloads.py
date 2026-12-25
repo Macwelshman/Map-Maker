@@ -91,7 +91,7 @@ def tls_context():
 
 
 def fetch(url, cancelled, *, empty_tile=False, timeout=12):
-    request = Request(url, headers={"User-Agent": "Macwelshman-MapMaker/0.2"})
+    request = Request(url, headers={"User-Agent": "Macwelshman-MapMaker/0.2 (Map Maker desktop)"})
     for attempt in range(2):
         check_cancel(cancelled)
         try:

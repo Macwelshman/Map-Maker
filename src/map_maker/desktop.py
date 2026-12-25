@@ -1,4 +1,4 @@
-"""Map Maker's macOS desktop window."""
+"""Map Maker's desktop window."""
 
 import json
 import os
@@ -28,6 +28,24 @@ from map_maker.regional import frame_identity
 from map_maker.sources import MapSources
 from map_maker.terrain_quality import terrain_quality
 from map_maker.worldmap import LocationPicker
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def default_download_folder() -> Path:
+    location = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation)
+    return Path(location) if location else Path.home() / "Downloads"
+
+
+def default_source_cache() -> Path:
+    if getattr(sys, "frozen", False) and sys.platform == "darwin":
+        return Path(sys.executable).resolve().parents[4] / "cache"
+    if getattr(sys, "frozen", False):
+        location = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
+        if location:
+            return Path(location)
+    return ROOT / "cache"
 
 
 LAYER_TITLES = {"terrain": "Playable terrain", "world": "World terrain",
@@ -101,7 +119,7 @@ class MapMaker(QMainWindow):
         self.setWindowTitle("Map Maker")
         self.resize(990, 670)
         self.settings = QSettings("Map Maker", "Map Maker")
-        self.destination = Path(self.settings.value("destination", str(Path.home() / "Downloads")))
+        self.destination = Path(self.settings.value("destination", str(default_download_folder())))
         self.frame = frame_at(0, 20)
         self.has_location = False
         self.search_in_progress = False

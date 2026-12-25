@@ -16,7 +16,7 @@ from rasterio.warp import transform
 from .location import frame_lonlat, mercator_point, point_lonlat
 
 
-USER_AGENT = b"Macwelshman-MapMaker/0.2 (macOS desktop map editor)"
+USER_AGENT = b"Macwelshman-MapMaker/0.2 (Map Maker desktop)"
 TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 
 
