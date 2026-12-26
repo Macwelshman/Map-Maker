@@ -68,7 +68,7 @@ Choose a preset in **Advanced Options**:
 - Always exports playable and world terrain as 4096 px 16-bit PNGs.
 - **Roads guide** and **Water guide** are optional tracing layers.
 - **Use game default height scale (4096)** encodes terrain for the editor's default Height Scale. Leave it unticked for finer vertical precision (the fitted scale).
-- **Deepen mapped water** subtracts depth from existing elevations inside mapped water. **Depths…** sets how much: by default 3 m for inland channels and 8 m for tidal water (0–100 m each). Deepening needs water polygons in the playable area; add them under **Data Sources…** if none are found. Add **Protected shapes** to preserve dams, barriers or other features from the cut. A 14 m transition applies at the outer edge of the playable square.
+- **Deepen mapped water** subtracts depth from existing elevations inside mapped water. **Depths…** sets how much: by default 3 m for inland channels and 8 m for tidal water (0–100 m each). Deepening needs water polygons in the map area; add them under **Data Sources…** if none are found. Add **Protected shapes** to preserve dams, barriers or other features from the cut. A 14 m transition applies at the outer edge of the playable square.
 
 ### General terrain
 
@@ -119,7 +119,7 @@ Click **Open Output** to open the finished package folder.
 - Take the recommended Height Scale and the datum shift from `terrain-manifest.json`. With **Use game default height scale (4096)** ticked, maps import at 4096 without vertical exaggeration.
 - Follow `Water Setup.md` to apply sea level and place water sources in the editor.
 
-The playable heightmap and the world map centre use the same conditioned terrain, so water deepening (if enabled) is consistent between them.
+The playable heightmap and the world map use the same conditioned terrain, so water deepening (if enabled) is consistent between them. The world map's surrounding ring is deepened at world resolution, and the cut fades over a 14 m transition at the playable insert's seam.
 
 ## Projects, cache and offline work
 

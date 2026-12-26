@@ -19,9 +19,12 @@ class VectorLayers:
     water_polygons: list = field(default_factory=list)
 
 
-def load_layers(sources: dict, frame: MapFrame, kinds=("roads", "water")) -> VectorLayers:
-    """Sources map layer names to local shapefiles. Read only requested layers."""
-    grid = frame.grid("playable")
+def load_layers(sources: dict, frame: MapFrame, kinds=("roads", "water"), kind="playable") -> VectorLayers:
+    """Sources map layer names to local shapefiles. Read only requested layers.
+
+    Geometries are clipped to the requested grid, playable or world.
+    """
+    grid = frame.grid(kind)
     extent = box(*grid.bounds)
     layers = VectorLayers()
     wanted = []

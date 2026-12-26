@@ -57,3 +57,59 @@ def test_water_bed_requires_attached_sources():
     frame = MapFrame("EPSG:32631", 500000, 4200000)
     with pytest.raises(ValueError, match="water polygons"):
         water_bed_zones(frame, None)
+
+
+def test_world_ring_deepening_tapers_at_the_playable_seam():
+    from map_maker.hydrology import condition_bed_world
+
+    metres = np.full((16, 16), 4, dtype="float32")
+    source = ElevationGrid(metres, np.ones(metres.shape, dtype=bool))
+    zones = np.zeros(metres.shape, dtype="uint8")
+    zones[7:10, :] = 1  # channel crossing both seams of the centre columns [4, 12)
+    zones[13, 4] = 3  # tidal pool beyond the seam
+    result = condition_bed_world(source, zones, BedSettings(inland_depth=4, tidal_depth=6), 14,
+                                 centre=(4, 12)).metres
+    # The first ring pixel keeps the uncut seam value; full depth begins one
+    # transition distance further out.
+    assert result[8, 3] == 4 and result[8, 12] == 4
+    assert result[8, 2] == 0 and result[8, 13] == 0
+    assert result[13, 4] == -2  # full tidal cut beyond the seam
+    assert result[8, 7] == 4  # centre samples are replaced after conditioning
+    assert source.metres.min() == 4
+    assert condition_bed_world(source, zones, None, 14, centre=(4, 12)) is source
+
+
+def test_world_bed_rejects_invalid_masks():
+    from map_maker.hydrology import condition_bed_world
+
+    metres = np.zeros((16, 16), dtype="float32")
+    source = ElevationGrid(metres, np.ones(metres.shape, dtype=bool))
+    bad = np.full(metres.shape, 4, dtype="uint8")
+    with pytest.raises(ValueError, match="Invalid water bed mask"):
+        condition_bed_world(source, bad, BedSettings(), 14, centre=(4, 12))
+
+
+def test_water_bed_zones_use_the_requested_grid(tmp_path):
+    import rasterio
+    import shapefile
+
+    from map_maker.frame import MapFrame
+    from map_maker.hydrology import water_bed_zones
+    from map_maker.sources import MapSources
+
+    frame = MapFrame("EPSG:32631", 500000, 4200000)
+    x, y = frame.centre_easting, frame.centre_northing
+    water = tmp_path / "water.shp"
+    with shapefile.Writer(water, shapeType=shapefile.POLYGON) as writer:
+        writer.field("fclass", "C")
+        # A river reach inside the world extent but beyond the playable edge.
+        writer.poly([[(x + 9000, y - 500), (x + 9000, y + 500), (x + 20000, y + 500),
+                      (x + 20000, y - 500), (x + 9000, y - 500)]])
+        writer.record("Reach")
+    water.with_suffix(".prj").write_text(rasterio.crs.CRS.from_string(frame.crs).to_wkt())
+    sources = MapSources(water_polygons=water)
+    with pytest.raises(ValueError, match="playable area"):
+        water_bed_zones(frame, sources)
+    zones = water_bed_zones(frame, sources, kind="world")
+    assert zones.shape == frame.grid("world").shape
+    assert zones.max() == 1

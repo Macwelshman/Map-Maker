@@ -13,7 +13,8 @@ from rasterio.transform import Affine
 from rasterio.warp import Resampling, reproject
 
 from .frame import MapFrame
-from .hydrology import PLAYABLE_EDGE_TRANSITION_METRES, BedSettings, condition_bed, water_bed_zones
+from .hydrology import (PLAYABLE_EDGE_TRANSITION_METRES, BedSettings, condition_bed,
+                        condition_bed_world, water_bed_zones)
 from .sources import MapSources
 from .terrain import ElevationGrid, Encoding, cs2_encoding, cs2_import_settings, encode_heightmap, quantise_heightmap
 
@@ -29,13 +30,20 @@ class ExportRequest:
     sources: MapSources | None = None
 
 
+def playable_centre(size):
+    """Rows and columns of the playable insert inside an equal-sized world grid."""
+    width = size // 4
+    start = (size - width) // 2
+    return start, start + width
+
+
 def insert_playable(world, playable):
     size = world.shape[0]
     if world.shape != playable.shape or world.shape != (size, size) or size % 8:
         raise ValueError("Expected equal square grids divisible by eight")
-    width = size // 4
-    start = (size - width) // 2
-    world[start:start+width, start:start+width] = playable.reshape(width, 4, width, 4).mean(axis=(1, 3))
+    start, stop = playable_centre(size)
+    width = stop - start
+    world[start:stop, start:stop] = playable.reshape(width, 4, width, 4).mean(axis=(1, 3))
 
 
 def shared_encoding(*arrays):
@@ -90,9 +98,18 @@ def export_project(project, request, destination):
     manifest["water_bed"] = bed_report
     if "world" in layers:
         grid = frame.grid("world")
-        world = custom.terrain_for(grid, kind="world", detail_report=world_detail).metres
-        insert_playable(world, native)
-        arrays["world"], grids["world"] = world, grid
+        world_source = custom.terrain_for(grid, kind="world", detail_report=world_detail)
+        world = world_source
+        if request.water_bed:
+            zones = water_bed_zones(frame, custom, kind="world")
+            world = condition_bed_world(world_source, zones, request.water_bed, grid.transform[1],
+                                         centre=playable_centre(grid.shape[0]))
+            difference = world_source.metres - world.metres
+            bed_report["world_changed_pixels"] = int(np.count_nonzero(difference))
+            bed_report["world_maximum_lowering_metres"] = float(difference.max())
+            bed_report["world_coverage"] = "Deepened across the world grid; the centre keeps the conditioned playable samples."
+        insert_playable(world.metres, native)
+        arrays["world"], grids["world"] = world.metres, grid
         manifest["world_centre"] = "World rows and columns [1536,2560) are 4 by 4 means of the playable samples before encoding."
     elif request.pixels != 4096:
         grid = frame.grid("playable", request.pixels)
