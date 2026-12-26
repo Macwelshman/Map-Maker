@@ -14,7 +14,7 @@ from rasterio.warp import Resampling, reproject
 
 from .frame import MapFrame
 from .hydrology import (PLAYABLE_EDGE_TRANSITION_METRES, BedSettings, condition_bed,
-                        condition_bed_world, water_bed_zones)
+                        condition_bed_world, protected_shapes, sea_level_estimate, water_bed_zones)
 from .sources import MapSources
 from .terrain import ElevationGrid, Encoding, cs2_encoding, cs2_import_settings, encode_heightmap, quantise_heightmap
 
@@ -81,6 +81,7 @@ def export_project(project, request, destination):
     bed_report = {"mode": "baseline"}
     if request.water_bed:
         zones = water_bed_zones(frame, custom)
+        sea_level = sea_level_estimate(baseline.metres, zones)
         native = condition_bed(baseline, zones, request.water_bed, playable.transform[1]).metres
         difference = baseline.metres - native
         bed_report = {"mode": "estimated", "reference": "Existing elevation at each water pixel",
@@ -102,12 +103,17 @@ def export_project(project, request, destination):
         world = world_source
         if request.water_bed:
             zones = water_bed_zones(frame, custom, kind="world")
+            protected = protected_shapes(frame, custom, kind="world")
             world = condition_bed_world(world_source, zones, request.water_bed, grid.transform[1],
-                                         centre=playable_centre(grid.shape[0]))
+                                         centre=playable_centre(grid.shape[0]),
+                                         sea_level=sea_level, protected=protected)
             difference = world_source.metres - world.metres
             bed_report["world_changed_pixels"] = int(np.count_nonzero(difference))
             bed_report["world_maximum_lowering_metres"] = float(difference.max())
-            bed_report["world_coverage"] = "Deepened across the world grid; the centre keeps the conditioned playable samples."
+            bed_report["world_sea_level_metres"] = sea_level
+            bed_report["world_coverage"] = ("Deepened across the world grid; the ring's own water below the "
+                                             "estimated sea level joins the cut, and the centre keeps the "
+                                             "conditioned playable samples.")
         insert_playable(world.metres, native)
         arrays["world"], grids["world"] = world.metres, grid
         manifest["world_centre"] = "World rows and columns [1536,2560) are 4 by 4 means of the playable samples before encoding."

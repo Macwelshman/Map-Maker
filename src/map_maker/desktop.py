@@ -232,7 +232,7 @@ class MapMaker(QMainWindow):
         advanced.addWidget(self.use_game_height_scale)
         bed_row = QHBoxLayout()
         self.deepen_water = QCheckBox("Deepen mapped water")
-        self.deepen_water.setToolTip("Subtract the chosen depth from each channel’s existing elevation on the playable and world maps.")
+        self.deepen_water.setToolTip("Subtract the chosen depth from each channel’s existing elevation on the playable and world maps. World-map water below an estimated sea level is deepened to tidal depth too.")
         self.deepen_water.toggled.connect(self.update_export_button)
         self.bed_options = QPushButton("Depths…")
         self.bed_options.clicked.connect(self.configure_depths)

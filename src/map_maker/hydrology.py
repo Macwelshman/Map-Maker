@@ -57,20 +57,116 @@ def condition_bed(elevation: ElevationGrid, water_mask, settings: BedSettings | 
     return ElevationGrid(elevation.metres - depth, elevation.valid)
 
 
-def condition_bed_world(elevation: ElevationGrid, water_mask, settings: BedSettings | None, pixel_metres, centre):
+def protected_shapes(frame, custom, kind="world"):
+    """Raster of protected barriers and roads, buffered so cuts never cross them."""
+    layers = load_layers(custom.vectors(), frame, ("barriers",), kind)
+    grid = frame.grid(kind)
+    shapes = [(geom if geom.area > 0 else geom.buffer(25), 1) for _, geom in layers.roads if geom.length > 0]
+    if not shapes:
+        return None
+    return rasterize(shapes, out_shape=grid.shape, transform=Affine.from_gdal(*grid.transform), dtype="uint8")
+
+
+def _components_touching(water: np.ndarray, seed: np.ndarray) -> np.ndarray:
+    """Boolean mask of water pixels in 4-connected components that contain seed pixels.
+
+    Run-length union-find keeps this cheap on 4096x4096 grids without scipy.
+    """
+    height, width = water.shape
+    parent: list = []
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    runs = []  # (row, start, stop, run id)
+    active = []  # previous row's (start, stop, run id)
+    seeded = set()
+    for row in range(height):
+        line = water[row]
+        if not line.any():
+            active = []
+            continue
+        steps = np.diff(line.astype(np.int8))
+        starts = np.flatnonzero(steps == 1) + 1
+        stops = np.flatnonzero(steps == -1) + 1
+        if line[0]:
+            starts = np.r_[0, starts]
+        if line[-1]:
+            stops = np.r_[stops, width]
+        current = []
+        j = 0
+        for start, stop in zip(starts, stops):
+            start, stop = int(start), int(stop)
+            rid = len(parent)
+            parent.append(rid)
+            while j < len(active) and active[j][1] <= start:
+                j += 1
+            k = j
+            while k < len(active) and active[k][0] < stop:
+                union(rid, active[k][2])
+                k += 1
+            if seed[row, start:stop].any():
+                seeded.add(rid)
+            current.append((start, stop, rid))
+        runs.append((row, [(start, stop, rid) for start, stop, rid in current]))
+        active = current
+    if not seeded:
+        return np.zeros_like(water)
+    roots = {find(rid) for rid in seeded}
+    keep = np.zeros_like(water)
+    for row, row_runs in runs:
+        for start, stop, rid in row_runs:
+            if find(rid) in roots:
+                keep[row, start:stop] = True
+    return keep
+
+
+def sea_level_estimate(elevation_metres, water_mask):
+    """Estimate sea level from the mapped water itself: the 95th percentile of
+    the natural bed elevation under the water polygons. Keeps the estimate on
+    the source datum instead of assuming 0 m."""
+    samples = elevation_metres[water_mask > 0]
+    if not samples.size:
+        return None
+    return float(np.percentile(samples, 95))
+
+
+def condition_bed_world(elevation: ElevationGrid, water_mask, settings: BedSettings | None, pixel_metres,
+                        centre, sea_level=None, protected=None):
     """Deepen the world ring around the playable insert.
 
     The cut is zero at the seam where the conditioned playable samples are
     inserted and reaches full depth one transition distance further out, so
     the ring continues the playable raster's edge fade instead of stepping at
     the boundary. Water beyond the playable area keeps its full cut.
+
+    When sea_level is given, the ring's own water is deepened too: pixels
+    below the estimated sea level, connected to the mapped water and outside
+    protected shapes, join the mask as tidal water.
     """
     if settings is None:
         return elevation
     if water_mask.shape != elevation.metres.shape or np.any(water_mask > 3) or np.any(water_mask < 0):
         raise ValueError("Invalid water bed mask")
+    mask = water_mask
+    if sea_level is not None:
+        derived = (elevation.metres < sea_level) & (water_mask == 0)
+        if protected is not None:
+            derived &= protected == 0
+        if derived.any():
+            seed = water_mask > 0
+            keep = _components_touching(derived | seed, seed)
+            mask = np.where(derived & keep, 3, water_mask)
     cuts = np.asarray([0.0, settings.inland_depth, settings.inland_depth, settings.tidal_depth], dtype="float32")
-    depth = np.where(elevation.valid, cuts[water_mask], 0)
+    depth = np.where(elevation.valid, cuts[mask], 0)
     start, stop = centre
     rows = np.arange(depth.shape[0], dtype="float32")
     cols = np.arange(depth.shape[1], dtype="float32")

@@ -68,7 +68,7 @@ Choose a preset in **Advanced Options**:
 - Always exports playable and world terrain as 4096 px 16-bit PNGs.
 - **Roads guide** and **Water guide** are optional tracing layers.
 - **Use game default height scale (4096)** encodes terrain for the editor's default Height Scale. Leave it unticked for finer vertical precision (the fitted scale).
-- **Deepen mapped water** subtracts depth from existing elevations inside mapped water. **Depths…** sets how much: by default 3 m for inland channels and 8 m for tidal water (0–100 m each). Deepening needs water polygons in the map area; add them under **Data Sources…** if none are found. Add **Protected shapes** to preserve dams, barriers or other features from the cut. A 14 m transition applies at the outer edge of the playable square.
+- **Deepen mapped water** subtracts depth from existing elevations inside mapped water. **Depths…** sets how much: by default 3 m for inland channels and 8 m for tidal water (0–100 m each). Deepening needs water polygons in the map area; add them under **Data Sources…** if none are found. Add **Protected shapes** to preserve dams, barriers or other features from the cut. A 14 m transition applies at the outer edge of the playable square. The world map's own water below an estimated sea level is deepened to tidal depth as well, so the sea and lakes around the playable area match the conditioned terrain.
 
 ### General terrain
 
@@ -79,7 +79,7 @@ Choose a preset in **Advanced Options**:
 
 Click **Data Sources…** in **Advanced Options** to attach higher-resolution or custom data for the current frame:
 
-- **Elevation**: georeferenced, single-band GeoTIFFs in metres on a shared vertical datum. Coverage must include water areas within each square you want to export.
+- **Elevation**: georeferenced, single-band GeoTIFFs in metres on a shared vertical datum. Coverage must include water areas within each square you want to export. Sea-bed (bathymetry) data such as GEBCO or EMODnet can be attached here too; it merges into the playable and world grids, so offshore depths guide the export.
 - **Guides and shapes**: shapefiles for custom roads, water lines, water polygons or protected shapes. Keep a shapefile's companion files alongside it.
 - Enter each file's provider and licence under **Attribution**.
 
@@ -119,7 +119,7 @@ Click **Open Output** to open the finished package folder.
 - Take the recommended Height Scale and the datum shift from `terrain-manifest.json`. With **Use game default height scale (4096)** ticked, maps import at 4096 without vertical exaggeration.
 - Follow `Water Setup.md` to apply sea level and place water sources in the editor.
 
-The playable heightmap and the world map use the same conditioned terrain, so water deepening (if enabled) is consistent between them. The world map's surrounding ring is deepened at world resolution, and the cut fades over a 14 m transition at the playable insert's seam.
+The playable heightmap and the world map use the same conditioned terrain, so water deepening (if enabled) is consistent between them. The world map's surrounding ring is deepened at world resolution, and the cut fades over a 14 m transition at the playable insert's seam. The ring's own water below an estimated sea level - connected to the mapped water and outside protected shapes - is deepened to tidal depth too.
 
 ## Projects, cache and offline work
 

@@ -113,3 +113,86 @@ def test_water_bed_zones_use_the_requested_grid(tmp_path):
     zones = water_bed_zones(frame, sources, kind="world")
     assert zones.shape == frame.grid("world").shape
     assert zones.max() == 1
+
+
+def test_sea_level_estimate_uses_the_percentile_under_mapped_water():
+    from map_maker.hydrology import sea_level_estimate
+
+    metres = np.zeros((8, 8), dtype="float32")
+    metres[0, 0] = 10
+    mask = np.zeros(metres.shape, dtype="uint8")
+    mask[0:2, 0:2] = 1
+    # p95 of [0, 0, 0, 10] interpolates to 8.5.
+    assert sea_level_estimate(metres, mask) == pytest.approx(8.5)
+    assert sea_level_estimate(metres, np.zeros_like(mask)) is None
+
+
+def test_world_ring_deepens_connected_sea_below_the_estimated_sea_level():
+    from map_maker.hydrology import condition_bed_world
+
+    metres = np.full((16, 16), 4, dtype="float32")
+    metres[12:16, 6:10] = 0  # natural sea bed below the estimated sea level
+    source = ElevationGrid(metres, np.ones(metres.shape, dtype=bool))
+    zones = np.zeros(metres.shape, dtype="uint8")
+    zones[7:12, 6:10] = 1  # mapped water reaching down to the sea bed
+    result = condition_bed_world(source, zones, BedSettings(inland_depth=4, tidal_depth=6), 14,
+                                 centre=(4, 12), sea_level=2.0).metres
+    # The derived sea joins the cut as tidal water, with the seam taper kept.
+    assert result[12, 7] == 0   # first ring pixel keeps the uncut seam value
+    assert result[13, 7] == -6  # full tidal cut beyond the transition
+    assert result[15, 7] == -6
+    assert source.metres.min() == 0  # inputs are never mutated
+
+
+def test_world_ring_leaves_disconnected_basins_untouched():
+    from map_maker.hydrology import condition_bed_world
+
+    metres = np.full((16, 16), 4, dtype="float32")
+    metres[13:16, 13:16] = 0  # low basin far from the mapped water
+    source = ElevationGrid(metres, np.ones(metres.shape, dtype=bool))
+    zones = np.zeros(metres.shape, dtype="uint8")
+    zones[7:12, 6:10] = 1
+    result = condition_bed_world(source, zones, BedSettings(inland_depth=4, tidal_depth=6), 14,
+                                 centre=(4, 12), sea_level=2.0).metres
+    np.testing.assert_array_equal(result[13:16, 13:16], metres[13:16, 13:16])
+    # Without a sea level the derived water is never cut (previous behaviour).
+    legacy = condition_bed_world(source, zones, BedSettings(inland_depth=4, tidal_depth=6), 14,
+                                 centre=(4, 12)).metres
+    np.testing.assert_array_equal(legacy[13:16, 13:16], metres[13:16, 13:16])
+
+
+def test_world_ring_respects_protected_shapes():
+    from map_maker.hydrology import condition_bed_world
+
+    metres = np.full((16, 16), 4, dtype="float32")
+    metres[12:16, 6:10] = 0
+    source = ElevationGrid(metres, np.ones(metres.shape, dtype=bool))
+    zones = np.zeros(metres.shape, dtype="uint8")
+    zones[7:12, 6:10] = 1
+    protected = np.zeros(metres.shape, dtype="uint8")
+    protected[14, 6:10] = 1  # barrier splits the sea bed in two
+    result = condition_bed_world(source, zones, BedSettings(inland_depth=4, tidal_depth=6), 14,
+                                 centre=(4, 12), sea_level=2.0, protected=protected).metres
+    assert result[13, 7] == -6  # the side touching the mapped water is cut
+    assert result[15, 7] == 0   # the sealed-off side keeps its bed
+
+
+def test_protected_shapes_rasterises_only_when_barriers_exist(tmp_path):
+    import rasterio
+    import shapefile
+
+    from map_maker.frame import MapFrame
+    from map_maker.hydrology import protected_shapes
+    from map_maker.sources import MapSources
+
+    frame = MapFrame("EPSG:32631", 500000, 4200000)
+    assert protected_shapes(frame, MapSources()) is None
+    x, y = frame.centre_easting, frame.centre_northing
+    barriers = tmp_path / "barriers.shp"
+    with shapefile.Writer(barriers, shapeType=shapefile.POLYLINE) as writer:
+        writer.field("fclass", "C")
+        writer.line([[(x - 100, y - 100), (x + 100, y + 100)]])
+        writer.record("Wall")
+    barriers.with_suffix(".prj").write_text(rasterio.crs.CRS.from_string(frame.crs).to_wkt())
+    protected = protected_shapes(frame, MapSources(barriers=barriers))
+    assert protected is not None and protected.max() == 1
